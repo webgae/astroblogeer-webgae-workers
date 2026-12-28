@@ -2,41 +2,84 @@
 import Layout from "../../layouts/Layout.astro";
 import ArticleCard from "../../components/ArticleCard.astro";
 import { SITE_TITLE } from "../../consts";
+import { getServerSecret } from "../../server-env";
 
-export const prerender = true;
+export const prerender = false;
 
-export async function getStaticPaths({ paginate }) {
-	const API_KEY = import.meta.env.BLOGGER_API_KEY || process.env.BLOGGER_API_KEY;
-	const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID || process.env.BLOGGER_BLOG_ID;
-
-	let allPosts: any[] = [];
-	if (API_KEY && BLOG_ID) {
-		try {
-			const URL = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=true&maxResults=500`;
-			const response = await fetch(URL);
-			if (response.ok) {
-				const data = await response.json();
-				allPosts = data.items || [];
-			}
-		} catch (error) {
-			console.warn("Could not fetch Blogger posts for blog index:", error);
-		}
-	}
-
-	allPosts.sort(
-		(a, b) =>
-			new Date(b.published).valueOf() - new Date(a.published).valueOf(),
-	);
-
-	// Mostrar todos los posts que tengan labels
-	const filteredPosts = allPosts.filter((post) => {
-		return post.labels && post.labels.length > 0;
-	});
-
-	return paginate(filteredPosts, { pageSize: 12, props: { allLabels: [] } });
+interface Post {
+	id: string;
+	title: string;
+	content?: string;
+	published: string;
+	updated?: string;
+	labels?: string[];
 }
 
-const { page = { data: [], url: {} } } = Astro.props;
+const pageParam = Astro.params.page;
+let currentPage = 1;
+if (pageParam) {
+	if (!/^\d+$/.test(pageParam) || Number(pageParam) < 1) {
+		return Astro.redirect("/404");
+	}
+	currentPage = Number(pageParam);
+}
+
+const categoriaFilter = Astro.url.searchParams.get("categoria")?.trim() || "";
+const API_KEY = await getServerSecret("BLOGGER_API_KEY");
+const BLOG_ID = await getServerSecret("BLOGGER_BLOG_ID");
+
+let allPosts: Post[] = [];
+if (API_KEY && BLOG_ID) {
+	try {
+		const bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=true&maxResults=500&status=PUBLISHED`;
+		const response = await fetch(bloggerUrl);
+		if (response.ok) {
+			const data = await response.json();
+			allPosts = data.items || [];
+		}
+	} catch (error) {
+		console.warn("Could not fetch Blogger posts for blog index:", error);
+	}
+}
+
+allPosts.sort(
+	(a, b) =>
+		new Date(b.published).valueOf() - new Date(a.published).valueOf(),
+);
+
+// Mostrar todos los posts que tengan labels (y filtrar por categoría si viene en URL)
+const filteredPosts = allPosts.filter((post) => {
+	if (!post.labels || post.labels.length === 0) return false;
+	if (!categoriaFilter) return true;
+	const target = categoriaFilter.toLowerCase();
+	return post.labels.some((l) => l.toLowerCase() === target);
+});
+
+const pageSize = 12;
+const lastPage = Math.max(1, Math.ceil(filteredPosts.length / pageSize));
+if (currentPage > lastPage) {
+	return Astro.redirect("/blog/");
+}
+
+const start = (currentPage - 1) * pageSize;
+const pageData = filteredPosts.slice(start, start + pageSize);
+const pageUrlFor = (num: number) => {
+	const base = num === 1 ? "/blog/" : `/blog/${num}/`;
+	return categoriaFilter
+		? `${base}?categoria=${encodeURIComponent(categoriaFilter)}`
+		: base;
+};
+
+const page = {
+	data: pageData,
+	currentPage,
+	lastPage,
+	url: {
+		prev: currentPage > 1 ? pageUrlFor(currentPage - 1) : undefined,
+		next: currentPage < lastPage ? pageUrlFor(currentPage + 1) : undefined,
+	},
+};
+
 const pageTitle = `Blog - ${SITE_TITLE}`;
 const pageDescription =
 	"Explora nuestros últimos artículos, tutoriales y noticias sobre desarrollo web y tecnología.";
@@ -107,10 +150,7 @@ const pageDescription =
 								).map((pageNum) => {
 									const isCurrentPage =
 										pageNum === page.currentPage;
-									const pageUrl =
-										pageNum === 1
-											? "/blog/"
-											: `/blog/${pageNum}/`;
+									const pageUrl = pageUrlFor(pageNum);
 									return isCurrentPage ? (
 										<span class="px-4 py-3 border border-accent rounded-lg bg-accent text-white font-bold min-w-[2.5rem] text-center">
 											{pageNum}
@@ -142,10 +182,6 @@ const pageDescription =
 		</main>
 	<script>
 		document.addEventListener("astro:page-load", () => {
-			// Blogger API configuration - these need to be set in the HTML or from server
-			const BLOGGER_API_KEY = ""; // Configura tu API key de Blogger (no commitear claves reales)
-			const BLOGGER_BLOG_ID = "2756493429384988662"; // Replace with your actual blog ID
-
 			const searchInput = document.getElementById(
 				"search-input",
 			) as HTMLInputElement | null;
@@ -159,36 +195,26 @@ const pageDescription =
 			if (!searchInput || !postsList || !noResultsMessage) return;
 			let isSearching = false;
 
-			// Obtener parámetros de URL
-			const urlParams = new URLSearchParams(window.location.search);
-			const categoriaFilter = urlParams.get("categoria")?.trim() || "";
-
 			async function fetchFilteredPosts(query?: string, label?: string) {
 				try {
-					let bloggerUrl;
+					let apiUrl;
 					if (query) {
-						// Search by query
-						bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${BLOGGER_BLOG_ID}/posts/search?q=${encodeURIComponent(query)}&key=${BLOGGER_API_KEY}&fetchBodies=true&maxResults=20&status=PUBLISHED`;
+						apiUrl = `/api/posts?q=${encodeURIComponent(query)}`;
 					} else if (label) {
-						// Filter by label
-						bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${BLOGGER_BLOG_ID}/posts?labels=${encodeURIComponent(label)}&key=${BLOGGER_API_KEY}&fetchBodies=true&maxResults=20`;
+						apiUrl = `/api/posts?label=${encodeURIComponent(label)}`;
 					} else {
-						// Si no hay filtros, recargar la página
 						location.reload();
 						return;
 					}
 
-					console.log("Fetching from Blogger API:", bloggerUrl);
-					const response = await fetch(bloggerUrl);
+					const response = await fetch(apiUrl);
 					if (!response.ok) {
 						const errorText = await response.text();
-						console.error("Blogger API error:", errorText);
 						throw new Error(
-							`Blogger API failed: ${response.status} ${errorText}`,
+							`Posts API failed: ${response.status} ${errorText}`,
 						);
 					}
 					const data = await response.json();
-					console.log("Blogger API response:", data);
 
 					// Limpiar lista actual
 					postsList.innerHTML = "";
@@ -397,11 +423,6 @@ const pageDescription =
 				} else if (searchTerm === "" && isSearching) {
 					location.reload();
 				}
-			}
-
-			// Aplicar filtro inicial si hay categoría en URL
-			if (categoriaFilter && !searchInput.value.trim()) {
-				fetchFilteredPosts(undefined, categoriaFilter);
 			}
 
 			if (searchInput) {

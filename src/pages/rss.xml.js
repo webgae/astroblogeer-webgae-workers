@@ -1,10 +1,13 @@
 import rss from '@astrojs/rss';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { slugify } from '../utils';
+import { getServerSecret } from '../server-env';
+
+export const prerender = false;
 
 export async function GET(context) {
-	const API_KEY = import.meta.env.BLOGGER_API_KEY || process.env.BLOGGER_API_KEY;
-	const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID || process.env.BLOGGER_BLOG_ID;
+	const API_KEY = await getServerSecret('BLOGGER_API_KEY');
+	const BLOG_ID = await getServerSecret('BLOGGER_BLOG_ID');
 
 	let posts = [];
 	if (API_KEY && BLOG_ID) {

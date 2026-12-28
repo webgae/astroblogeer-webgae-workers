@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { Resend } from "resend";
+import { getCloudflareEnv, getServerSecret } from "../../server-env";
 
 // Chatbot Webgae — Cloudflare Workers AI + envío de correo con Resend.
 // El modelo (Llama 4 Scout por defecto) conversa y, solo tras la confirmación
@@ -318,34 +319,24 @@ async function runViaRest(
 	return extractAiText(data.result).trim();
 }
 
-export const POST: APIRoute = async ({ request, locals }) => {
-	const runtimeEnv = (locals?.runtime?.env ?? {}) as ChatEnv;
+export const POST: APIRoute = async ({ request }) => {
+	const runtimeEnv = await getCloudflareEnv<ChatEnv>();
 	const env: ChatEnv = {
 		...runtimeEnv,
 		RESEND_API_KEY:
-			import.meta.env.RESEND_API_KEY ||
-			process.env.RESEND_API_KEY ||
-			runtimeEnv.RESEND_API_KEY,
+			(await getServerSecret("RESEND_API_KEY")) || runtimeEnv.RESEND_API_KEY,
 		CONTACT_EMAIL:
-			import.meta.env.CONTACT_EMAIL ||
-			process.env.CONTACT_EMAIL ||
-			runtimeEnv.CONTACT_EMAIL,
+			(await getServerSecret("CONTACT_EMAIL")) || runtimeEnv.CONTACT_EMAIL,
 		EMAIL_FROM:
-			runtimeEnv.EMAIL_FROM ||
-			import.meta.env.EMAIL_FROM ||
-			process.env.EMAIL_FROM,
+			runtimeEnv.EMAIL_FROM || (await getServerSecret("EMAIL_FROM")),
 		AI_MODEL:
-			runtimeEnv.AI_MODEL ||
-			import.meta.env.AI_MODEL ||
-			process.env.AI_MODEL,
+			runtimeEnv.AI_MODEL || (await getServerSecret("AI_MODEL")),
 		CLOUDFLARE_API_TOKEN:
 			runtimeEnv.CLOUDFLARE_API_TOKEN ||
-			import.meta.env.CLOUDFLARE_API_TOKEN ||
-			process.env.CLOUDFLARE_API_TOKEN,
+			(await getServerSecret("CLOUDFLARE_API_TOKEN")),
 		CLOUDFLARE_ACCOUNT_ID:
 			runtimeEnv.CLOUDFLARE_ACCOUNT_ID ||
-			import.meta.env.CLOUDFLARE_ACCOUNT_ID ||
-			process.env.CLOUDFLARE_ACCOUNT_ID,
+			(await getServerSecret("CLOUDFLARE_ACCOUNT_ID")),
 	};
 
 	// --- Validación del payload (abuso / cuota) ---

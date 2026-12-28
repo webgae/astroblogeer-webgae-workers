@@ -2,10 +2,10 @@
 import BlogPost from "../../layouts/BlogPost.astro";
 import VideoModal from "../../components/VideoModal.astro";
 import { slugify, cleanBlogContent } from "../../utils";
+import { getServerSecret } from "../../server-env";
 
-export const prerender = true;
+export const prerender = false;
 
-// 2. Definir una interfaz para mejorar la seguridad de tipos.
 interface Post {
   id: string;
   title: string;
@@ -15,52 +15,42 @@ interface Post {
   labels?: string[];
 }
 
-export async function getStaticPaths() {
-  const API_KEY = import.meta.env.BLOGGER_API_KEY || process.env.BLOGGER_API_KEY;
-  const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID || process.env.BLOGGER_BLOG_ID;
+const { slug } = Astro.params;
+const API_KEY = await getServerSecret("BLOGGER_API_KEY");
+const BLOG_ID = await getServerSecret("BLOGGER_BLOG_ID");
 
-  if (!API_KEY || !BLOG_ID) {
-    return [];
-  }
-
-  let allPosts: Post[] = [];
-  try {
-    const URL = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=true&maxResults=500`;
-    const response = await fetch(URL);
-    if (!response.ok) {
-      return [];
-    }
-    const data = await response.json();
-    allPosts = data.items || [];
-  } catch (error) {
-    console.warn("Could not fetch Blogger posts for blog slugs:", error);
-    return [];
-  }
-
-  return allPosts.map((post) => {
-    // 3. Calcular los artículos relacionados aquí para no pasar `allPosts` a cada página.
-    const currentPostLabels = post.labels || [];
-    const relatedPosts = allPosts
-      .filter((p) => {
-        if (p.id === post.id) return false; // Excluir el post actual
-        const pLabels = p.labels || [];
-        return pLabels.some((label) => currentPostLabels.includes(label));
-      })
-      .slice(0, 4); // Limitar a 4 artículos
-
-    return {
-      params: { slug: slugify(post.title) },
-      props: { post, relatedPosts }, // Pasar solo los datos necesarios
-    };
-  });
+if (!slug || !API_KEY || !BLOG_ID) {
+  return Astro.redirect("/404");
 }
 
-const { post, relatedPosts } = Astro.props as {
-  post: Post;
-  relatedPosts: Post[];
-};
+let allPosts: Post[] = [];
+try {
+  const bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=true&maxResults=500&status=PUBLISHED`;
+  const response = await fetch(bloggerUrl);
+  if (response.ok) {
+    const data = await response.json();
+    allPosts = data.items || [];
+  }
+} catch (error) {
+  console.warn("Could not fetch Blogger posts for blog slug:", error);
+}
+
+const post = allPosts.find((p) => slugify(p.title) === slug);
+if (!post) {
+  return Astro.redirect("/404");
+}
+
+const currentPostLabels = post.labels || [];
+const relatedPosts = allPosts
+  .filter((p) => {
+    if (p.id === post.id) return false;
+    const pLabels = p.labels || [];
+    return pLabels.some((label) => currentPostLabels.includes(label));
+  })
+  .slice(0, 4);
+
 const { title, content = "", published, updated } = post;
-const postSlug = slugify(title); // Calculamos el slug aquí
+const postSlug = slugify(title);
 
 // Procesar el contenido para limpiar imágenes usando la función de utilidad
 let processedContent = cleanBlogContent(content);

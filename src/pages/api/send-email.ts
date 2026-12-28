@@ -1,13 +1,11 @@
 import type { APIRoute } from 'astro';
 import { Resend } from 'resend';
+import { getServerSecret } from '../../server-env';
 
 export const prerender = false;
 
-export const POST: APIRoute = async ({ request, locals }) => {
-	const resendApiKey =
-		import.meta.env.RESEND_API_KEY ||
-		process.env.RESEND_API_KEY ||
-		(locals && locals.runtime && locals.runtime.env && locals.runtime.env.RESEND_API_KEY);
+export const POST: APIRoute = async ({ request }) => {
+	const resendApiKey = await getServerSecret('RESEND_API_KEY');
 
 	if (!resendApiKey) {
 		console.error('RESEND_API_KEY no encontrada en ninguna fuente');

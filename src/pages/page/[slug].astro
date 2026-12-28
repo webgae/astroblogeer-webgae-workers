@@ -2,47 +2,41 @@
 // src/pages/page/[slug].astro
 import Layout from "../../layouts/Layout.astro";
 import { slugify } from "../../utils";
+import { getServerSecret } from "../../server-env";
 
-export const prerender = true;
+export const prerender = false;
 
-// 1. getStaticPaths() obtiene todas las páginas de Blogger y le dice a Astro qué rutas generar
-export async function getStaticPaths() {
-    const API_KEY = import.meta.env.BLOGGER_API_KEY || process.env.BLOGGER_API_KEY;
-    const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID || process.env.BLOGGER_BLOG_ID;
+interface BloggerPage {
+    title: string;
+    content?: string;
+}
 
-    if (!API_KEY || !BLOG_ID) {
-        return [];
-    }
+const { slug } = Astro.params;
+const API_KEY = await getServerSecret("BLOGGER_API_KEY");
+const BLOG_ID = await getServerSecret("BLOGGER_BLOG_ID");
 
-    try {
-        const PAGES_URL = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/pages?key=${API_KEY}&status=live`;
-        const response = await fetch(PAGES_URL);
-        if (!response.ok) {
-            return [];
-        }
+if (!slug || !API_KEY || !BLOG_ID) {
+    return Astro.redirect("/404");
+}
+
+let pages: BloggerPage[] = [];
+try {
+    const PAGES_URL = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/pages?key=${API_KEY}&status=live`;
+    const response = await fetch(PAGES_URL);
+    if (response.ok) {
         const data = await response.json();
-        const pages = data.items || [];
-
-        return pages.map((page: any) => ({
-            params: { slug: slugify(page.title) },
-            props: { page },
-        }));
-    } catch (error) {
-        console.warn("Could not fetch Blogger pages:", error);
-        return [];
+        pages = data.items || [];
     }
+} catch (error) {
+    console.warn("Could not fetch Blogger pages:", error);
 }
 
-interface Props {
-    page: {
-        title: string;
-        content?: string;
-    };
+const page = pages.find((p) => slugify(p.title) === slug);
+if (!page) {
+    return Astro.redirect("/404");
 }
 
-// 2. Obtenemos la página específica para esta ruta
-const { page } = Astro.props as Props;
-const { title, content } = page || {};
+const { title, content } = page;
 
 // Generar una descripción a partir del contenido para el SEO
 const description =
