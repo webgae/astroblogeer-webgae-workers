@@ -7,9 +7,7 @@ export default defineConfig({
 	// (tomado de wrangler.toml).
 	accountId: "09d478adf120a3052d0e95d1993665dc",
 	worker: {
-		// TODO: confirmar el nombre definitivo del Worker:
-		// wrangler.jsonc tenia "astroblogeer-webgae" y wrangler.toml tenia "astroblogger2".
-		name: "astroblogeer-webgae",
+		name: "astroblogeer-webgae-workers",
 		compatibilityDate: "2026-12-28",
 		compatibilityFlags: ["nodejs_compat"],
 		entrypoint: "@astrojs/cloudflare/entrypoints/server",
