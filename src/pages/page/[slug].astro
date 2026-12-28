@@ -7,18 +7,30 @@ export const prerender = true;
 
 // 1. getStaticPaths() obtiene todas las páginas de Blogger y le dice a Astro qué rutas generar
 export async function getStaticPaths() {
-    const API_KEY = import.meta.env.BLOGGER_API_KEY;
-    const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID;
-    const PAGES_URL = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/pages?key=${API_KEY}&status=live`;
+    const API_KEY = import.meta.env.BLOGGER_API_KEY || process.env.BLOGGER_API_KEY;
+    const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID || process.env.BLOGGER_BLOG_ID;
 
-    const response = await fetch(PAGES_URL);
-    const data = await response.json();
-    const pages = data.items || [];
+    if (!API_KEY || !BLOG_ID) {
+        return [];
+    }
 
-    return pages.map((page: any) => ({
-        params: { slug: slugify(page.title) },
-        props: { page },
-    }));
+    try {
+        const PAGES_URL = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/pages?key=${API_KEY}&status=live`;
+        const response = await fetch(PAGES_URL);
+        if (!response.ok) {
+            return [];
+        }
+        const data = await response.json();
+        const pages = data.items || [];
+
+        return pages.map((page: any) => ({
+            params: { slug: slugify(page.title) },
+            props: { page },
+        }));
+    } catch (error) {
+        console.warn("Could not fetch Blogger pages:", error);
+        return [];
+    }
 }
 
 interface Props {

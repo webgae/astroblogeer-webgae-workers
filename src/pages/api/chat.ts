@@ -322,18 +322,30 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	const runtimeEnv = (locals?.runtime?.env ?? {}) as ChatEnv;
 	const env: ChatEnv = {
 		...runtimeEnv,
-		// En desarrollo, algunas variables llegan por .env/.dev.vars vía import.meta.env.
-		// Misma precedencia que /api/send-email: primero import.meta.env (el .env
-		// local), luego el runtime de Cloudflare (.dev.vars / panel). Así, un
-		// placeholder en .dev.vars no eclipsa la clave válida del .env.
-		RESEND_API_KEY: import.meta.env.RESEND_API_KEY || runtimeEnv.RESEND_API_KEY,
-		CONTACT_EMAIL: import.meta.env.CONTACT_EMAIL || runtimeEnv.CONTACT_EMAIL,
-		EMAIL_FROM: runtimeEnv.EMAIL_FROM || import.meta.env.EMAIL_FROM,
-		AI_MODEL: runtimeEnv.AI_MODEL || import.meta.env.AI_MODEL,
+		RESEND_API_KEY:
+			import.meta.env.RESEND_API_KEY ||
+			process.env.RESEND_API_KEY ||
+			runtimeEnv.RESEND_API_KEY,
+		CONTACT_EMAIL:
+			import.meta.env.CONTACT_EMAIL ||
+			process.env.CONTACT_EMAIL ||
+			runtimeEnv.CONTACT_EMAIL,
+		EMAIL_FROM:
+			runtimeEnv.EMAIL_FROM ||
+			import.meta.env.EMAIL_FROM ||
+			process.env.EMAIL_FROM,
+		AI_MODEL:
+			runtimeEnv.AI_MODEL ||
+			import.meta.env.AI_MODEL ||
+			process.env.AI_MODEL,
 		CLOUDFLARE_API_TOKEN:
-			runtimeEnv.CLOUDFLARE_API_TOKEN || import.meta.env.CLOUDFLARE_API_TOKEN,
+			runtimeEnv.CLOUDFLARE_API_TOKEN ||
+			import.meta.env.CLOUDFLARE_API_TOKEN ||
+			process.env.CLOUDFLARE_API_TOKEN,
 		CLOUDFLARE_ACCOUNT_ID:
-			runtimeEnv.CLOUDFLARE_ACCOUNT_ID || import.meta.env.CLOUDFLARE_ACCOUNT_ID,
+			runtimeEnv.CLOUDFLARE_ACCOUNT_ID ||
+			import.meta.env.CLOUDFLARE_ACCOUNT_ID ||
+			process.env.CLOUDFLARE_ACCOUNT_ID,
 	};
 
 	// --- Validación del payload (abuso / cuota) ---

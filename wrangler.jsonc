@@ -1,15 +1,28 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
+  // TODO: confirmar el nombre definitivo del Worker ("astroblogeer-webgae" en wrangler.jsonc vs "astroblogger2" en wrangler.toml).
   "name": "astroblogeer-webgae",
-  "main": "./dist/_worker.js/index.js",
+  // TODO: confirmar que este account_id corresponde a la cuenta de despliegue (tomado de wrangler.toml).
+  "account_id": "09d478adf120a3052d0e95d1993665dc",
+  "main": "./.cloudflare/output/v1/workers/default/bundle/entry.mjs",
   "compatibility_date": "2026-12-28",
+  "compatibility_flags": ["nodejs_compat"],
   "upload_source_maps": true,
   "assets": {
     "binding": "ASSETS",
-    "directory": "./dist"
+    "directory": "./.cloudflare/output/v1/workers/default/assets"
   },
+  // Binding de Workers AI usado por /api/chat (consolidado desde wrangler.toml).
+  "ai": {
+    "binding": "AI"
+  },
+  // Binding KV de sesiones de Astro. TODO: confirmar que este namespace ID sigue activo.
   "kv_namespaces": [
     { "binding": "SESSION", "id": "75339142f2804e08bb335eec9926ede0" }
   ],
+  // Variables no secretas (secretos como RESEND_API_KEY, BLOGGER_API_KEY, BLOGGER_BLOG_ID se configuran con `wrangler secret put`).
+  "vars": {
+    "CONTACT_EMAIL": "ximosa@gmail.com"
+  },
   "observability": { "enabled": true }
 }

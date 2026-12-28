@@ -3,13 +3,22 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { slugify } from '../utils';
 
 export async function GET(context) {
-	const API_KEY = import.meta.env.BLOGGER_API_KEY;
-	const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID;
-	const URL = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=true&maxResults=500`;
+	const API_KEY = import.meta.env.BLOGGER_API_KEY || process.env.BLOGGER_API_KEY;
+	const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID || process.env.BLOGGER_BLOG_ID;
 
-	const response = await fetch(URL);
-	const data = await response.json();
-	const posts = data.items || [];
+	let posts = [];
+	if (API_KEY && BLOG_ID) {
+		try {
+			const URL = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=true&maxResults=500`;
+			const response = await fetch(URL);
+			if (response.ok) {
+				const data = await response.json();
+				posts = data.items || [];
+			}
+		} catch (error) {
+			console.warn('Could not fetch Blogger posts for RSS feed:', error);
+		}
+	}
 
 	return rss({
 		title: SITE_TITLE,

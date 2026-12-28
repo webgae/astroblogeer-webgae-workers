@@ -6,13 +6,23 @@ import { SITE_TITLE } from "../../consts";
 export const prerender = true;
 
 export async function getStaticPaths({ paginate }) {
-	const API_KEY = import.meta.env.BLOGGER_API_KEY;
-	const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID;
-	const URL = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=true&maxResults=500`;
+	const API_KEY = import.meta.env.BLOGGER_API_KEY || process.env.BLOGGER_API_KEY;
+	const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID || process.env.BLOGGER_BLOG_ID;
 
-	const response = await fetch(URL);
-	const data = await response.json();
-	const allPosts: Post[] = data.items || [];
+	let allPosts: any[] = [];
+	if (API_KEY && BLOG_ID) {
+		try {
+			const URL = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=true&maxResults=500`;
+			const response = await fetch(URL);
+			if (response.ok) {
+				const data = await response.json();
+				allPosts = data.items || [];
+			}
+		} catch (error) {
+			console.warn("Could not fetch Blogger posts for blog index:", error);
+		}
+	}
+
 	allPosts.sort(
 		(a, b) =>
 			new Date(b.published).valueOf() - new Date(a.published).valueOf(),

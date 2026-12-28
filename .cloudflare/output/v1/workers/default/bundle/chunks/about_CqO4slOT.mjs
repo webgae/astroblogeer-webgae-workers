@@ -1,0 +1,30 @@
+globalThis.process ??= {};
+globalThis.process.env ??= {};
+import { n as __exportAll } from "./rolldown-runtime_SJECZJSh.mjs";
+import { b as maybeRenderHead, k as createComponent, l as renderComponent, y as renderTemplate } from "./compiler_Q2jw90EZ.mjs";
+import { t as $$Layout } from "./Layout_DuIqADtY.mjs";
+import { t as $$BaseHead } from "./BaseHead_BB_-qCJQ.mjs";
+// src/pages/about.astro
+var about_exports = /* @__PURE__ */ __exportAll({
+	default: () => $$About,
+	file: () => $$file,
+	url: () => $$url
+});
+var $$About = createComponent(($$result, $$props, $$slots) => {
+	const pageTitle = "Sobre Mí - Joaquín WebGae";
+	const description = "Desarrollador Full Stack y Experto en WordPress apasionado por crear experiencias digitales de alto rendimiento.";
+	return renderTemplate`${renderComponent($$result, "Layout", $$Layout, {
+		"title": pageTitle,
+		"description": description
+	}, { "default": ($$result) => renderTemplate`${renderComponent($$result, "BaseHead", $$BaseHead, {
+		"title": pageTitle,
+		"description": description
+	})}${maybeRenderHead($$result)}<section class="hero-dots w-screen ml-[calc(-50vw+50%)] mr-[calc(-50vw+50%)] text-center border-b border-gray-200 dark:border-gray-800"><div class="max-w-[1200px] mx-auto py-[clamp(4rem,10vh,8rem)] px-8"><h1 class="text-[clamp(2.5rem,5vw,4rem)] mb-6 text-text-primary font-extrabold tracking-tight leading-tight">Joaquín — WebGae</h1><p class="text-[clamp(1.1rem,2.5vw,1.4rem)] max-w-[700px] mx-auto mb-10 leading-relaxed text-text-secondary">Transformando ideas complejas en experiencias digitales simples, rápidas y efectivas.</p><div class="flex justify-center gap-4"><a href="/contact" class="inline-block px-8 py-4 rounded-xl font-bold text-lg bg-gray-900 text-white dark:bg-white dark:text-gray-900 hover:opacity-80 hover:-translate-y-1 transition-all duration-300">Hablemos</a></div></div></section><main class="max-w-[900px] mx-auto px-8 py-16"><!-- Bio Section --><section class="mb-20"><h2 class="text-3xl font-bold text-text-primary mb-8 border-b border-gray-100 dark:border-gray-800 pb-4">Mi Trayectoria</h2><div class="prose prose-lg dark:prose-invert max-w-none text-text-secondary leading-relaxed"><p class="mb-6">Soy Joaquín, un desarrollador apasionado por el ecosistema web moderno. Mi enfoque se centra en llevar proyectos desde el concepto inicial hasta convertirlos en productos digitales de alto rendimiento, priorizando siempre la experiencia de usuario y la calidad del código.</p><p>Me especializo en dos mundos: la potencia del desarrollo a medida con<strong>JavaScript (React, Astro, Node.js)</strong> y la flexibilidad de<strong>WordPress</strong> avanzado. Esta combinación me permite elegir la herramienta perfecta para cada problema.</p></div></section><!-- Habilidades Técnicas Simplificadas --><section class="mb-20"><h2 class="text-3xl font-bold text-text-primary mb-8 border-b border-gray-100 dark:border-gray-800 pb-4">Stack Tecnológico</h2><div class="grid grid-cols-1 md:grid-cols-2 gap-12"><div><h3 class="text-xl font-bold text-text-primary mb-4">Frontend & Modern Web</h3><ul class="space-y-3"><li class="flex items-center text-text-secondary"><span class="mr-3 text-gray-400">—</span> Astro & Next.js</li><li class="flex items-center text-text-secondary"><span class="mr-3 text-gray-400">—</span> React & TypeScript</li><li class="flex items-center text-text-secondary"><span class="mr-3 text-gray-400">—</span> Tailwind CSS</li><li class="flex items-center text-text-secondary"><span class="mr-3 text-gray-400">—</span> Web Performance (Core Web Vitals)</li></ul></div><div><h3 class="text-xl font-bold text-text-primary mb-4">Backend & CMS</h3><ul class="space-y-3"><li class="flex items-center text-text-secondary"><span class="mr-3 text-gray-400">—</span> WordPress Avanzado (Temas/Plugins)</li><li class="flex items-center text-text-secondary"><span class="mr-3 text-gray-400">—</span> Node.js & PHP</li><li class="flex items-center text-text-secondary"><span class="mr-3 text-gray-400">—</span> SQL & NoSQL Databases</li><li class="flex items-center text-text-secondary"><span class="mr-3 text-gray-400">—</span> Cloudflare & Serverless</li></ul></div></div></section><!-- Filosofía --><section class="mb-20"><div class="bg-gray-50 dark:bg-gray-900/50 p-10 rounded-2xl border border-gray-100 dark:border-gray-800"><h2 class="text-2xl font-bold text-text-primary mb-6">Mi Filosofía de Trabajo</h2><div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-sm"><div><h4 class="font-bold text-text-primary mb-2">Código Limpio</h4><p class="text-text-secondary">Escribo código mantenible y escalable, pensando siempre en el futuro del proyecto.</p></div><div><h4 class="font-bold text-text-primary mb-2">Rendimiento</h4><p class="text-text-secondary">La velocidad no es negociable. Cada milisegundo cuenta para la experiencia de usuario.</p></div><div><h4 class="font-bold text-text-primary mb-2">Transparencia</h4><p class="text-text-secondary">Comunicación clara y honesta durante todo el proceso de desarrollo.</p></div></div></div></section><!-- CTA Final --><section class="text-center pt-8 border-t border-gray-200 dark:border-gray-800"><h2 class="text-3xl font-bold text-text-primary mb-6">¿Listo para trabajar juntos?</h2><p class="text-xl text-text-secondary mb-8">Cuéntame sobre tu proyecto y veamos cómo podemos hacerlo realidad.</p><a href="/contact" class="inline-block px-8 py-4 rounded-xl font-bold text-lg bg-transparent border-2 border-gray-900 text-gray-900 dark:border-white dark:text-white hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-900 hover:-translate-y-1 transition-all duration-300">Contactar Ahora</a></section></main>` })}`;
+}, "/src/pages/about.astro", void 0);
+var $$file = "/app/applet/src/pages/about.astro";
+var $$url = "/about";
+// \0virtual:astro:page:src/pages/about@_@astro
+var page = () => about_exports;
+export { page };
+
+//# sourceMappingURL=about_CqO4slOT.mjs.map

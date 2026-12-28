@@ -4,8 +4,8 @@ import { getFirstImage } from '../../utils';
 export const prerender = false;
 
 export const GET: APIRoute = async ({ request }) => {
-	const API_KEY = import.meta.env.BLOGGER_API_KEY;
-	const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID;
+	const API_KEY = import.meta.env.BLOGGER_API_KEY || process.env.BLOGGER_API_KEY;
+	const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID || process.env.BLOGGER_BLOG_ID;
 
 	if (!API_KEY || !BLOG_ID) {
 		return new Response(JSON.stringify({ error: 'Blogger API credentials not configured' }), { status: 500 });

@@ -8,7 +8,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     return new Response(JSON.stringify({ error: 'No autorizado' }), { status: 401 });
   }
 
-  const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID;
+  const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID || process.env.BLOGGER_BLOG_ID;
   if (!BLOG_ID) {
     return new Response(JSON.stringify({ error: 'BLOG_ID no configurado' }), { status: 500 });
   }

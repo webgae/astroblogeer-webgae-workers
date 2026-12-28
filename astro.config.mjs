@@ -53,7 +53,13 @@ export default defineConfig({
   // En desarrollo, usará localhost. En producción, usará la URL que definas.
   site: site,
   output: 'server',
-  adapter: cloudflare({ platformProxy: { enabled: false } }),
+  adapter: cloudflare({
+    prerenderEnvironment: 'node',
+    imageService: 'compile',
+    // Pass-through a @cloudflare/vite-plugin: evita ejecutar workerd para generar tipos runtime en entornos sin soporte.
+    // @ts-expect-error Option forwarded via ...cloudflareOptions to @cloudflare/vite-plugin
+    types: { includeRuntime: false },
+  }),
   integrations: [
     tailwind({
       applyBaseStyles: false, // No aplicar estilos base de Tailwind automáticamente
