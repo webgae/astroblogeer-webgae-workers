@@ -1,0 +1,20 @@
+name = "astroblogger2"
+account_id = "09d478adf120a3052d0e95d1993665dc"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+
+# Workers AI: binding `AI` (env.AI) para el chatbot (/api/chat).
+# No requiere API key: en producción usa la cuenta de Cloudflare del Worker;
+# en local, `wrangler dev` / `astro dev` necesitan estar autenticados
+# (`wrangler login` o CLOUDFLARE_API_TOKEN) porque la inferencia es remota.
+[ai]
+binding = "AI"
+
+# Variables no secretas. Los secretos (RESEND_API_KEY, y AI_MODEL si se quiere
+# cambiar el modelo) se configuran en el panel de Cloudflare / con
+# `wrangler secret put <NOMBRE>` — nunca en este archivo.
+[vars]
+CONTACT_EMAIL = "ximosa@gmail.com"

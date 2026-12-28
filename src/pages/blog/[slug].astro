@@ -1,0 +1,117 @@
+---
+import BlogPost from "../../layouts/BlogPost.astro";
+import VideoModal from "../../components/VideoModal.astro";
+import { slugify, cleanBlogContent } from "../../utils";
+
+export const prerender = true;
+
+// 2. Definir una interfaz para mejorar la seguridad de tipos.
+interface Post {
+  id: string;
+  title: string;
+  content?: string;
+  published: string;
+  updated?: string;
+  labels?: string[];
+}
+
+export async function getStaticPaths() {
+  const API_KEY = import.meta.env.BLOGGER_API_KEY;
+  const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID;
+  const URL = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=true&maxResults=500`;
+
+  const response = await fetch(URL);
+  const data = await response.json();
+  const allPosts: Post[] = data.items || [];
+
+  return allPosts.map((post) => {
+    // 3. Calcular los artículos relacionados aquí para no pasar `allPosts` a cada página.
+    const currentPostLabels = post.labels || [];
+    const relatedPosts = allPosts
+      .filter((p) => {
+        if (p.id === post.id) return false; // Excluir el post actual
+        const pLabels = p.labels || [];
+        return pLabels.some((label) => currentPostLabels.includes(label));
+      })
+      .slice(0, 4); // Limitar a 4 artículos
+
+    return {
+      params: { slug: slugify(post.title) },
+      props: { post, relatedPosts }, // Pasar solo los datos necesarios
+    };
+  });
+}
+
+const { post, relatedPosts } = Astro.props as {
+  post: Post;
+  relatedPosts: Post[];
+};
+const { title, content = "", published, updated } = post;
+const postSlug = slugify(title); // Calculamos el slug aquí
+
+// Procesar el contenido para limpiar imágenes usando la función de utilidad
+let processedContent = cleanBlogContent(content);
+
+// Reemplazar iframes de YouTube por CTA minimalista
+const youtubeRegex =
+  /<iframe[^>]*src="[^"]*(?:youtube\.com\/embed\/|youtu\.be\/)([^"?\s>]+)[^"]*"[^>]*><\/iframe>/gi;
+processedContent = processedContent.replace(youtubeRegex, (match, videoId) => {
+  return `
+    <div class="video-cta" data-video-id="${videoId}" role="button" aria-label="Reproducir resumen en vídeo">
+      <div class="video-cta-icon">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </div>
+      <div class="video-cta-content">
+        <span class="video-cta-title">Ver resumen del artículo en vídeo</span>
+        <span class="video-cta-subtitle">Pulsa para reproducir el contenido</span>
+      </div>
+    </div>
+  `;
+});
+
+// Generar una descripción a partir del contenido del post
+const description = content.replace(/<[^>]*>?/gm, "").substring(0, 160) + "...";
+---
+
+<BlogPost
+  slug={postSlug}
+  title={title}
+  description={description}
+  pubDate={new Date(published)}
+  updatedDate={updated ? new Date(updated) : null}
+  relatedPosts={relatedPosts}
+  post={post}
+>
+  <div
+    set:html={processedContent}
+    id="postContent"
+    class="dark:[&_a]:!text-white [&_a:hover]:!text-[#0000cc] dark:[&_a:hover]:!text-gray-200 [&_.separator]:!my-0 [&_.separator]:max-w-full [&_.separator_a]:!m-0 [&_.separator_img]:w-full [&_.separator_img]:h-auto [&_.separator_iframe]:w-full [&_.separator_iframe]:h-auto [&_.separator_iframe]:aspect-video [&_.separator_iframe]:border-none [&_br]:hidden [&_table]:w-full [&_table]:text-left [&_table]:border-collapse [&_table]:mb-6 [&_thead]:bg-gray-100 [&_thead]:dark:bg-gray-800 [&_thead]:text-gray-700 [&_thead]:dark:text-gray-300 [&_thead]:uppercase [&_thead]:text-xs [&_thead]:font-bold [&_th]:px-4 [&_th]:py-3 [&_th]:border-b [&_th]:border-gray-200 [&_th]:dark:border-gray-700 [&_td]:px-4 [&_td]:py-3 [&_td]:border-b [&_td]:border-gray-200 [&_td]:dark:border-gray-700 [&_tr]:hover:bg-gray-50 [&_tr]:dark:hover:bg-gray-800/50 [&_tr]:transition-colors"
+  />
+  <VideoModal />
+</BlogPost>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const postContent = document.getElementById("postContent");
+    if (!postContent) return;
+
+    // Envolver tablas para que sean responsivas (scroll horizontal en móviles)
+    postContent.querySelectorAll("table").forEach((table) => {
+      // Si la tabla ya tiene un wrapper responsivo, no hacer nada (para evitar duplicados en re-renders)
+      if (
+        table.parentElement &&
+        table.parentElement.classList.contains("overflow-x-auto")
+      ) {
+        return;
+      }
+
+      const wrapper = document.createElement("div");
+      wrapper.className =
+        "overflow-x-auto my-8 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm";
+      table.parentNode?.insertBefore(wrapper, table);
+      wrapper.appendChild(table);
+    });
+  });
+</script>

@@ -1,0 +1,102 @@
+---
+import FormattedDate from "./FormattedDate.astro";
+import { slugify, getFirstImage } from "../utils";
+
+const { post } = Astro.props;
+const heroImage = getFirstImage(post.content);
+
+// Función para estimar tiempo de lectura
+const estimateReadingTime = (content: string) => {
+	if (!content) return "1 min";
+	const wordsPerMinute = 200;
+	const words = content.replace(/<[^>]*>/g, "").split(/\s+/).length;
+	const minutes = Math.ceil(words / wordsPerMinute);
+	return `${minutes} min`;
+};
+
+const readingTime = estimateReadingTime(post.content);
+---
+
+{
+	heroImage ? (
+		<a
+			href={`/blog/${slugify(post.title)}/`}
+			class="group flex flex-col h-full bg-white dark:bg-component-bg rounded-article border border-gray-200/15 dark:border-gray-700/25 shadow-article transition-all duration-300 overflow-hidden relative hover:-translate-y-2 hover:scale-[1.02] hover:shadow-article-hover dark:shadow-article-dark dark:hover:shadow-article-dark-hover before:content-[''] before:absolute before:top-0 before:left-0 before:right-0 before:h-1 before:bg-gradient-to-r before:from-accent before:to-action-blue before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-100"
+		>
+			<div class="flex flex-col h-full">
+				<div class="relative w-full h-[200px] overflow-hidden rounded-t-article">
+					<img
+						width="400"
+						height="200"
+						class="w-full h-full object-cover transition-transform duration-400 group-hover:scale-110"
+						src={heroImage}
+						alt={`Imagen destacada para ${post.title}`}
+						loading="lazy"
+					/>
+				</div>
+				<div class="p-8 flex-1 flex flex-col justify-between">
+					<div class="flex items-center gap-4 mb-4 flex-wrap">
+						<span class="flex items-center gap-1 text-sm text-text-muted font-medium before:content-['📖'] before:text-sm">
+							{readingTime}
+						</span>
+					</div>
+					<h4 class="m-0 mb-3 text-2xl font-bold text-text-secondary leading-tight transition-colors duration-300 group-hover:text-accent">
+						{post.title}
+					</h4>
+					<p class="m-0 text-sm text-text-muted font-medium flex items-center gap-2 before:content-['📅'] before:text-sm">
+						<FormattedDate date={new Date(post.published)} />
+					</p>
+					{post.content && (
+						<p class="mt-3 text-base text-text-secondary leading-relaxed line-clamp-3 flex-grow overflow-hidden">
+							{post.content
+								.replace(/<[^>]*>/g, "")
+								.replace(/&nbsp;/g, " ")
+								.replace(/&/g, "&")
+								.replace(/</g, "<")
+								.replace(/>/g, ">")
+								.replace(/"/g, '"')
+								.replace(/'/g, "'")
+								.trim()
+								.substring(0, 120)}
+							...
+						</p>
+					)}
+				</div>
+			</div>
+		</a>
+	) : (
+		<a
+			href={`/blog/${slugify(post.title)}/`}
+			class="group flex flex-col h-full bg-white dark:bg-component-bg rounded-article border border-gray-200/15 dark:border-gray-700/25 shadow-article transition-all duration-300 overflow-hidden relative hover:-translate-y-2 hover:scale-[1.02] hover:shadow-article-hover dark:shadow-article-dark dark:hover:shadow-article-dark-hover before:content-[''] before:absolute before:top-0 before:left-0 before:right-0 before:h-1 before:bg-gradient-to-r before:from-accent before:to-action-blue before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-100"
+		>
+			<div class="p-8 flex-1 flex flex-col justify-between">
+				<div class="flex items-center gap-4 mb-4 flex-wrap">
+					<span class="flex items-center gap-1 text-sm text-text-muted font-medium before:content-['📖'] before:text-sm">
+						{readingTime}
+					</span>
+				</div>
+				<h4 class="m-0 mb-3 text-2xl font-bold text-text-secondary leading-tight transition-colors duration-300 group-hover:text-accent">
+					{post.title}
+				</h4>
+				<p class="m-0 text-sm text-text-muted font-medium flex items-center gap-2 before:content-['📅'] before:text-sm">
+					<FormattedDate date={new Date(post.published)} />
+				</p>
+				{post.content && (
+					<p class="mt-3 text-base text-text-secondary leading-relaxed line-clamp-3 flex-grow overflow-hidden">
+						{post.content
+							.replace(/<[^>]*>/g, "")
+							.replace(/&nbsp;/g, " ")
+							.replace(/&/g, "&")
+							.replace(/</g, "<")
+							.replace(/>/g, ">")
+							.replace(/"/g, '"')
+							.replace(/'/g, "'")
+							.trim()
+							.substring(0, 150)}
+						...
+					</p>
+				)}
+			</div>
+		</a>
+	)
+}

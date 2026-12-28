@@ -1,0 +1,321 @@
+---
+// HeroMascot.astro — Mascota robot decorativa del Hero (estilo "Mona").
+// SVG inline sin dependencias: las pupilas siguen el puntero con lerp (0.16)
+// en requestAnimationFrame, la cabeza rota máx. 2° y, sin puntero reciente
+// (>4s) o en táctil, mira alrededor por sí sola. Respeta prefers-reduced-motion
+// y limpia listeners/rAF en astro:before-swap. Solo presentación: sin handlers.
+---
+
+<div
+	data-hero-mascot
+	class="pointer-events-none absolute bottom-0 left-1/2 z-[1] w-[160px] -translate-x-1/2 translate-y-[26%] sm:w-[200px]"
+	aria-hidden="true"
+	role="presentation"
+>
+	<div class="mascot-float">
+		<svg
+			class="block h-auto w-full"
+			viewBox="0 0 200 184"
+			fill="none"
+			aria-hidden="true"
+			role="presentation"
+			focusable="false"
+		>
+			<defs>
+				<linearGradient id="mascot-head-grad" x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0%" stop-color="#f8fafc"></stop>
+					<stop offset="100%" stop-color="#cbd5e1"></stop>
+				</linearGradient>
+				<linearGradient id="mascot-face-grad" x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0%" stop-color="#0b1b33"></stop>
+					<stop offset="100%" stop-color="#071224"></stop>
+				</linearGradient>
+			</defs>
+
+			<!-- Torso (queda casi oculto tras el borde inferior del hero) -->
+			<rect x="92" y="118" width="16" height="14" rx="4" fill="#334155"></rect>
+			<rect
+				x="72"
+				y="124"
+				width="56"
+				height="60"
+				rx="14"
+				fill="#164e7a"
+				stroke="#38bdf8"
+				stroke-width="2"></rect>
+
+			<!-- Cabeza completa: rota ligeramente siguiendo al puntero -->
+			<g data-mascot-head>
+				<!-- Antena luminosa -->
+				<line
+					x1="100"
+					y1="36"
+					x2="100"
+					y2="17"
+					stroke="#38bdf8"
+					stroke-width="5"
+					stroke-linecap="round"></line>
+				<circle class="mascot-antenna-glow" cx="100" cy="12" r="13" fill="#22d3ee" opacity="0.25"></circle>
+				<circle
+					class="mascot-antenna-bulb"
+					cx="100"
+					cy="12"
+					r="7.5"
+					fill="#22d3ee"
+					stroke="#a5f3fc"
+					stroke-width="2"></circle>
+
+				<!-- Orejas / laterales -->
+				<rect x="15" y="68" width="15" height="34" rx="7.5" fill="#1d4ed8" stroke="#7dd3fc" stroke-width="2"></rect>
+				<rect x="170" y="68" width="15" height="34" rx="7.5" fill="#1d4ed8" stroke="#7dd3fc" stroke-width="2"></rect>
+
+				<!-- Cabeza -->
+				<rect
+					x="26"
+					y="34"
+					width="148"
+					height="96"
+					rx="34"
+					fill="url(#mascot-head-grad)"
+					stroke="#0e2a47"
+					stroke-width="3"></rect>
+				<!-- Pantalla facial -->
+				<rect
+					x="40"
+					y="48"
+					width="120"
+					height="74"
+					rx="26"
+					fill="url(#mascot-face-grad)"
+					stroke="#155e75"
+					stroke-width="2"></rect>
+
+				<!-- Escleras (fijas; solo se mueven las pupilas) -->
+				<ellipse cx="76" cy="76" rx="15" ry="18" fill="#ffffff"></ellipse>
+				<ellipse cx="124" cy="76" rx="15" ry="18" fill="#ffffff"></ellipse>
+
+				<!-- Pupilas: un <g> mueve ambas juntas; el <g> interior parpadea -->
+				<g data-mascot-pupils>
+					<g class="mascot-blink">
+						<circle cx="76" cy="76" r="8.5" fill="#0f172a"></circle>
+						<circle cx="79" cy="72.5" r="3" fill="#ffffff"></circle>
+						<circle cx="73.5" cy="79.5" r="1.3" fill="#ffffff" opacity="0.85"></circle>
+					</g>
+					<g class="mascot-blink">
+						<circle cx="124" cy="76" r="8.5" fill="#0f172a"></circle>
+						<circle cx="127" cy="72.5" r="3" fill="#ffffff"></circle>
+						<circle cx="121.5" cy="79.5" r="1.3" fill="#ffffff" opacity="0.85"></circle>
+					</g>
+				</g>
+
+				<!-- Mejillas, sonrisa e insignia de llave inglesa -->
+				<ellipse cx="54" cy="96" rx="9" ry="5" fill="#f9a8d4" opacity="0.85"></ellipse>
+				<ellipse cx="146" cy="96" rx="9" ry="5" fill="#f9a8d4" opacity="0.85"></ellipse>
+				<path
+					d="M88 99 Q100 108 112 99"
+					stroke="#67e8f9"
+					stroke-width="4"
+					stroke-linecap="round"></path>
+				<circle cx="100" cy="122" r="12" fill="#0284c7" stroke="#e0f2fe" stroke-width="2.5"></circle>
+				<g fill="#ffffff">
+					<path d="M95.5 116.5 a5.5 5.5 0 1 0 6.2 6.2 l-1.8 -1.8 a3.2 3.2 0 1 1 -4.4 -4.4 z"></path>
+					<rect x="99" y="121" width="3.6" height="8.5" rx="1.8" transform="rotate(-35 100.8 125)"></rect>
+				</g>
+			</g>
+		</svg>
+	</div>
+</div>
+
+<style>
+	/* Flotación suave de todo el personaje (±7px, 5s) */
+	.mascot-float {
+		animation: mascot-float 5s ease-in-out infinite;
+		will-change: transform;
+	}
+
+	@keyframes mascot-float {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		50% {
+			transform: translateY(-7px);
+		}
+	}
+
+	/* Parpadeo: escala en Y de un <g> interior, independiente del desplazamiento */
+	.mascot-blink {
+		animation: mascot-blink 4.6s ease-in-out infinite;
+		transform-box: fill-box;
+		transform-origin: center;
+	}
+
+	@keyframes mascot-blink {
+		0%,
+		91%,
+		98%,
+		100% {
+			transform: scaleY(1);
+		}
+		94% {
+			transform: scaleY(0.08);
+		}
+	}
+
+	/* Pulso sutil de la antena */
+	.mascot-antenna-bulb,
+	.mascot-antenna-glow {
+		animation: mascot-antenna-pulse 2.4s ease-in-out infinite;
+		transform-box: fill-box;
+		transform-origin: center;
+	}
+
+	@keyframes mascot-antenna-pulse {
+		0%,
+		100% {
+			transform: scale(1);
+			opacity: 0.9;
+		}
+		50% {
+			transform: scale(1.18);
+			opacity: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.mascot-float,
+		.mascot-blink,
+		.mascot-antenna-bulb,
+		.mascot-antenna-glow {
+			animation: none !important;
+		}
+	}
+</style>
+
+<script>
+	// Las pupilas siguen al puntero (lerp 0.16 en rAF) con rotación de cabeza
+	// máx. 2°. Sin puntero reciente (>4s) o en táctil, mira alrededor sola.
+	// prefers-reduced-motion: no se inicia ningún seguimiento.
+	function initHeroMascot(): (() => void) | undefined {
+		const mascot = document.querySelector<HTMLElement>("[data-hero-mascot]");
+		const pupils = document.querySelector<SVGGElement>("[data-mascot-pupils]");
+		const head = document.querySelector<SVGGElement>("[data-mascot-head]");
+		if (!mascot || !pupils || !head) return;
+
+		const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+		if (reducedMotion.matches) return;
+
+		const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+		const MAX_X = 6.5;
+		const MAX_Y = 5;
+		const LERP = 0.16;
+		const STALE_MS = 4000;
+
+		let rafId: number | null = null;
+		let isVisible = true;
+		let lastPointerAt = 0;
+		let pointerX = 0;
+		let pointerY = 0;
+		let hasPointer = false;
+		const current = { x: 0, y: 0, rot: 0 };
+
+		function onPointerMove(e: PointerEvent) {
+			if (coarsePointer) return;
+			pointerX = e.clientX;
+			pointerY = e.clientY;
+			hasPointer = true;
+			lastPointerAt = performance.now();
+		}
+
+		function frame(now: number) {
+			let targetX = 0;
+			let targetY = 0;
+
+			const pointerFresh = hasPointer && now - lastPointerAt < STALE_MS;
+			if (pointerFresh && !coarsePointer) {
+				const rect = mascot.getBoundingClientRect();
+				const cx = rect.left + rect.width / 2;
+				const cy = rect.top + rect.height / 2;
+				const dx = pointerX - cx;
+				const dy = pointerY - cy;
+				const dist = Math.hypot(dx, dy);
+				if (dist > 0.001) {
+					// Cerca = más desplazamiento; lejos = sutil (suelo 0.35)
+					const intensity = Math.min(1, Math.max(0.35, 360 / dist));
+					targetX = (dx / dist) * MAX_X * intensity;
+					targetY = (dy / dist) * MAX_Y * intensity;
+				}
+			} else {
+				// Mira alrededor por sí sola: barrido suave izda./dcha. con leve vertical
+				const t = now / 1000;
+				targetX = Math.sin(t * 0.6) * MAX_X * 0.85;
+				targetY = Math.cos(t * 0.45) * MAX_Y * 0.6;
+			}
+
+			current.x += (targetX - current.x) * LERP;
+			current.y += (targetY - current.y) * LERP;
+			const targetRot = (current.x / MAX_X) * 2;
+			current.rot += (targetRot - current.rot) * LERP;
+
+			pupils.setAttribute("transform", `translate(${current.x.toFixed(2)} ${current.y.toFixed(2)})`);
+			head.setAttribute("transform", `rotate(${current.rot.toFixed(2)} 100 130)`);
+
+			if (isVisible) {
+				rafId = requestAnimationFrame(frame);
+			} else {
+				rafId = null;
+			}
+		}
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					isVisible = entry.isIntersecting;
+					if (isVisible && !rafId && !reducedMotion.matches) {
+						rafId = requestAnimationFrame(frame);
+					} else if (!isVisible && rafId) {
+						cancelAnimationFrame(rafId);
+						rafId = null;
+					}
+				}
+			},
+			{ threshold: 0.05 }
+		);
+		observer.observe(mascot);
+
+		window.addEventListener("pointermove", onPointerMove, { passive: true });
+		rafId = requestAnimationFrame(frame);
+
+		return function cleanup() {
+			if (rafId) cancelAnimationFrame(rafId);
+			rafId = null;
+			window.removeEventListener("pointermove", onPointerMove);
+			observer.disconnect();
+		};
+	}
+
+	let cleanupMascot: (() => void) | null = null;
+
+	function setupMascot() {
+		if (cleanupMascot) {
+			cleanupMascot();
+			cleanupMascot = null;
+		}
+		cleanupMascot = initHeroMascot() || null;
+	}
+
+	document.addEventListener("astro:page-load", setupMascot);
+	document.addEventListener("astro:before-swap", () => {
+		if (cleanupMascot) {
+			cleanupMascot();
+			cleanupMascot = null;
+		}
+	});
+
+	// Respaldo para carga sin ViewTransitions inmediata (mismo patrón que HeroAnimation)
+	if (document.readyState === "complete" || document.readyState === "interactive") {
+		setTimeout(() => {
+			if (!cleanupMascot) setupMascot();
+		}, 10);
+	}
+</script>

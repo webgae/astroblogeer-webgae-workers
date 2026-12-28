@@ -1,0 +1,25 @@
+import rss from '@astrojs/rss';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { slugify } from '../utils';
+
+export async function GET(context) {
+	const API_KEY = import.meta.env.BLOGGER_API_KEY;
+	const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID;
+	const URL = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=true&maxResults=500`;
+
+	const response = await fetch(URL);
+	const data = await response.json();
+	const posts = data.items || [];
+
+	return rss({
+		title: SITE_TITLE,
+		description: SITE_DESCRIPTION,
+		site: context.site,
+		items: posts.map((post) => ({
+			title: post.title,
+			pubDate: new Date(post.published),
+			description: post.content.substring(0, 200) + '...',
+			link: `/blog/${slugify(post.title)}/`,
+		})),
+	});
+}

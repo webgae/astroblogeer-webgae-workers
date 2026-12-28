@@ -1,0 +1,183 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+const modules = import.meta.glob(
+	"../assets/portofolio/*.{jpg,jpeg,png,webp,avif}",
+	{ eager: true },
+) as Record<string, { default: ImageMetadata }>;
+
+const projects = Object.entries(modules)
+	.sort(([pathA], [pathB]) => pathA.localeCompare(pathB, undefined, { numeric: true }))
+	.map(([path, imageModule]) => {
+		const image = imageModule.default;
+		const filename = path.split("/").pop() ?? path;
+		const rawName = filename
+			.replace(/\.[^.]+$/, "")
+			.replace(/[_-]+/g, " ")
+			.replace(/\s+/g, " ")
+			.trim();
+		const alt = /^\d+$/.test(rawName)
+			? `Portfolio ${rawName}`
+			: rawName.charAt(0).toUpperCase() + rawName.slice(1);
+
+		return { image, alt };
+	});
+---
+
+<section id="portfolio" class="py-20 px-8 bg-white dark:bg-gray-900">
+	<div class="max-w-content mx-auto">
+		<div class="mb-12 text-center">
+			<h2
+				class="text-4xl md:text-5xl font-extrabold mb-4 text-primary dark:text-white"
+			>
+				Portafolio
+			</h2>
+			<p class="mx-auto max-w-2xl text-lg text-gray-600 dark:text-gray-400">
+				Algunos de los proyectos y soluciones que he desarrollado.
+				Desliza para ver más.
+			</p>
+		</div>
+
+		{
+			projects.length > 0 ? (
+				<>
+					<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+						<p class="text-sm font-medium text-neutral-500 dark:text-neutral-400 tabular-nums">
+							<span id="portfolio-counter"
+								>01 / {String(projects.length).padStart(2, "0")}</span
+							>
+						</p>
+						<div class="flex gap-2">
+							<button
+								id="portfolio-prev"
+								type="button"
+								aria-label="Ver proyecto anterior"
+								class="rounded-full border border-neutral-200 bg-white/70 px-4 py-2 text-sm font-medium text-neutral-700 backdrop-blur transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-neutral-700 dark:bg-neutral-800/70 dark:text-neutral-200 dark:hover:bg-neutral-700"
+							>
+								Anterior
+							</button>
+							<button
+								id="portfolio-next"
+								type="button"
+								aria-label="Ver siguiente proyecto"
+								class="rounded-full border border-neutral-200 bg-white/70 px-4 py-2 text-sm font-medium text-neutral-700 backdrop-blur transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-neutral-700 dark:bg-neutral-800/70 dark:text-neutral-200 dark:hover:bg-neutral-700"
+							>
+								Siguiente
+							</button>
+						</div>
+					</div>
+
+					<div
+						id="portfolio-track"
+						tabindex="0"
+						role="region"
+						aria-label="Portafolio, desplaza con las flechas o arrastra"
+						class="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+					>
+						{projects.map((project, index) => (
+							<article class="shrink-0 snap-center w-[85%] sm:w-[60%] lg:w-[42%]">
+								<Image
+									src={project.image}
+									alt={project.alt}
+									width={project.image.width}
+									height={project.image.height}
+									sizes="(max-width: 640px) 85vw, (max-width: 1024px) 60vw, 42vw"
+									loading={index === 0 ? "eager" : "lazy"}
+									fetchpriority={index === 0 ? "high" : "auto"}
+									class="aspect-[16/10] w-full object-cover rounded-xl border border-neutral-200 dark:border-neutral-800"
+								/>
+							</article>
+						))}
+					</div>
+				</>
+			) : (
+				<div class="rounded-xl border border-dashed border-neutral-300 px-6 py-12 text-center text-sm text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
+					Próximamente publicaremos aquí el portafolio.
+				</div>
+			)
+		}
+	</div>
+</section>
+
+<script>
+	const track = document.getElementById("portfolio-track");
+
+	if (track) {
+		const prev = document.getElementById("portfolio-prev");
+		const next = document.getElementById("portfolio-next");
+		const counter = document.getElementById("portfolio-counter");
+
+		const pad = (value) => String(value).padStart(2, "0");
+		const cards = () => Array.from(track.children);
+
+		const updateCounter = () => {
+			if (!counter) return;
+			const items = cards();
+
+			if (items.length === 0) {
+				counter.textContent = "01 / 01";
+				return;
+			}
+
+			const trackRect = track.getBoundingClientRect();
+			let closestIndex = 0;
+			let closestDistance = Infinity;
+
+			items.forEach((card, index) => {
+				const cardRect = card.getBoundingClientRect();
+				const cardCenter = cardRect.left + cardRect.width / 2;
+				const trackCenter = trackRect.left + trackRect.width / 2;
+				const distance = Math.abs(cardCenter - trackCenter);
+
+				if (distance < closestDistance) {
+					closestDistance = distance;
+					closestIndex = index;
+				}
+			});
+
+			counter.textContent = `${pad(closestIndex + 1)} / ${pad(items.length)}`;
+		};
+
+		const getStep = () => {
+			const items = cards();
+			if (items.length === 0) return 0;
+
+			const gap = parseFloat(getComputedStyle(track).columnGap) || 16;
+			return items[0].getBoundingClientRect().width + gap;
+		};
+
+		const scrollByCard = (direction) => {
+			const step = getStep();
+			if (!step) return;
+			track.scrollBy({ left: direction * step, behavior: "smooth" });
+		};
+
+		prev?.addEventListener("click", () => scrollByCard(-1));
+		next?.addEventListener("click", () => scrollByCard(1));
+
+		track.addEventListener("keydown", (event) => {
+			if (event.key === "ArrowLeft") {
+				event.preventDefault();
+				scrollByCard(-1);
+			} else if (event.key === "ArrowRight") {
+				event.preventDefault();
+				scrollByCard(1);
+			}
+		});
+
+		let ticking = false;
+		const handleScroll = () => {
+			if (ticking) return;
+			ticking = true;
+			requestAnimationFrame(() => {
+				updateCounter();
+				ticking = false;
+			});
+		};
+
+		track.addEventListener("scroll", handleScroll, { passive: true });
+		window.addEventListener("resize", handleScroll);
+		updateCounter();
+	}
+</script>

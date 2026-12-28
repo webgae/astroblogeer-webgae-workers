@@ -1,0 +1,20 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"a"> & { button?: boolean };
+
+const { href, class: className = "", button, ...props } = Astro.props as Props;
+const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, "");
+const subpath = pathname.match(/[^\\/]+/g);
+const isActive = href === pathname || href === "/" + (subpath?.[0] ?? "");
+
+const classes = [];
+if (className) classes.push(className);
+classes.push("text-gray-300 hover:text-accent transition-colors");
+if (isActive) classes.push("font-bold underline");
+if (button) classes.push("px-3 py-1 rounded-md font-bold transition-colors");
+---
+
+<a href={href} class={classes.join(" ")} {...props}>
+	<slot />
+</a>

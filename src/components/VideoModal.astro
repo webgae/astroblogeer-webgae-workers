@@ -1,0 +1,300 @@
+---
+
+---
+
+<div
+    id="video-modal"
+    class="video-modal"
+    aria-hidden="true"
+    role="dialog"
+    aria-label="Video Player"
+>
+    <div class="video-modal-overlay"></div>
+
+    <div class="video-modal-controls">
+        <button
+            class="video-control-btn minimize-btn"
+            title="Minimizar (Seguir viendo)"
+        >
+            <svg
+                viewBox="0 0 24 24"
+                width="24"
+                height="24"
+                stroke="currentColor"
+                stroke-width="2"
+                fill="none"
+            >
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <rect x="13" y="13" width="7" height="7"></rect>
+            </svg>
+        </button>
+        <button class="video-control-btn close-btn" title="Cerrar vídeo">
+            <svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke="currentColor"
+                stroke-width="2"
+                fill="none"
+            >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+    </div>
+
+    <div class="video-modal-container">
+        <button class="expand-btn" title="Expandir vídeo">
+            <svg
+                viewBox="0 0 24 24"
+                width="24"
+                height="24"
+                stroke="currentColor"
+                stroke-width="2"
+                fill="none"
+            >
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+        </button>
+        <div class="video-wrapper">
+            <div id="video-placeholder"></div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .video-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .video-modal.is-open {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* Estado Mini (PiP) */
+    .video-modal.is-mini {
+        pointer-events: none;
+    }
+
+    .video-modal.is-mini .video-modal-overlay {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    .video-modal-controls {
+        position: absolute;
+        top: 30px;
+        right: 30px;
+        display: flex;
+        gap: 12px;
+        z-index: 100;
+        transition: all 0.3s ease;
+    }
+
+    .video-modal.is-mini .video-modal-controls {
+        top: auto;
+        bottom: 240px; /* Ajustado al tamaño mini */
+        right: 20px;
+    }
+
+    .video-control-btn {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        cursor: pointer;
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+        pointer-events: auto;
+    }
+
+    .video-control-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: scale(1.1);
+        border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .video-modal.is-mini .minimize-btn {
+        display: none;
+    }
+
+    .video-modal-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(4px);
+        transition: all 0.3s ease;
+    }
+
+    .video-modal-container {
+        position: relative;
+        width: 90%;
+        max-width: 1000px;
+        background: #000;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        transform: scale(0.95);
+        transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+        pointer-events: auto;
+    }
+
+    .video-modal.is-open .video-modal-container {
+        transform: scale(1);
+    }
+
+    /* Transformación a Mini */
+    .video-modal.is-mini .video-modal-container {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: 320px;
+        max-width: 80vw;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        z-index: 100;
+    }
+
+    .expand-btn {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.4);
+        border: none;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        cursor: pointer;
+        transition: opacity 0.3s;
+        z-index: 10;
+    }
+
+    .video-modal.is-mini .video-modal-container:hover .expand-btn {
+        opacity: 1;
+    }
+
+    .video-wrapper {
+        position: relative;
+        padding-bottom: 56.25%; /* 16:9 */
+        height: 0;
+    }
+
+    @media (max-width: 768px) {
+        .video-modal-controls {
+            top: 20px;
+            right: 20px;
+        }
+
+        .video-modal.is-mini .video-modal-container {
+            width: 240px;
+            bottom: 15px;
+            right: 15px;
+        }
+
+        .video-modal.is-mini .video-modal-controls {
+            bottom: 160px;
+        }
+    }
+</style>
+
+<script>
+    function initVideoModal() {
+        const modal = document.getElementById("video-modal");
+        const closeBtn = modal?.querySelector(".close-btn");
+        const minimizeBtn = modal?.querySelector(".minimize-btn");
+        const expandBtn = modal?.querySelector(".expand-btn");
+        const overlay = modal?.querySelector(".video-modal-overlay");
+        const placeholder = document.getElementById("video-placeholder");
+        const ctas = document.querySelectorAll(".video-cta");
+
+        if (!modal || !placeholder) return;
+
+        function openModal(videoId: string) {
+            placeholder!.innerHTML = `
+                <iframe 
+                    src="https://www.youtube.com/embed/${videoId}?autoplay=1" 
+                    title="YouTube video player" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                    allowfullscreen
+                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
+                ></iframe>
+            `;
+            modal!.classList.remove("is-mini");
+            modal!.classList.add("is-open");
+            modal!.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeModal() {
+            modal!.classList.remove("is-open", "is-mini");
+            modal!.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = "";
+            setTimeout(() => {
+                if (!modal!.classList.contains("is-open")) {
+                    placeholder!.innerHTML = "";
+                }
+            }, 500);
+        }
+
+        function minimizeModal() {
+            modal!.classList.add("is-mini");
+            document.body.style.overflow = "";
+        }
+
+        function expandModal() {
+            modal!.classList.remove("is-mini");
+            document.body.style.overflow = "hidden";
+        }
+
+        ctas.forEach((cta) => {
+            cta.addEventListener("click", (e) => {
+                e.preventDefault();
+                const videoId = (cta as HTMLElement).dataset.videoId;
+                if (videoId) openModal(videoId);
+            });
+        });
+
+        closeBtn?.addEventListener("click", closeModal);
+        minimizeBtn?.addEventListener("click", minimizeModal);
+        expandBtn?.addEventListener("click", expandModal);
+        overlay?.addEventListener("click", minimizeModal); // Al hacer clic fuera, minimiza en lugar de cerrar
+
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && modal.classList.contains("is-open")) {
+                if (modal.classList.contains("is-mini")) {
+                    closeModal();
+                } else {
+                    minimizeModal();
+                }
+            }
+        });
+    }
+
+    document.addEventListener("astro:page-load", initVideoModal);
+</script>

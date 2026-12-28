@@ -1,0 +1,283 @@
+---
+import Layout from "../layouts/Layout.astro";
+import BaseHead from "../components/BaseHead.astro";
+import HeroIllustration from "../components/HeroIllustration.astro";
+
+const pageTitle = "Nuestros Servicios de Desarrollo Web";
+const description =
+	"Ofrecemos una amplia gama de servicios de desarrollo web para impulsar tu presencia online.";
+---
+
+<Layout title={pageTitle} description={description}>
+	<BaseHead title={pageTitle} description={description} />
+
+	<!-- Hero Section minimalista -->
+	<section
+		class="hero-dots w-screen ml-[calc(-50vw+50%)] mr-[calc(-50vw+50%)] text-center border-b border-gray-200 dark:border-gray-800 relative overflow-hidden"
+	>
+		<div class="max-w-[1200px] mx-auto py-[clamp(4rem,10vh,8rem)] px-8">
+			<h1
+				class="text-[clamp(2.5rem,6vw,4rem)] mb-6 text-text-primary font-extrabold tracking-tight"
+			>
+				{pageTitle}
+			</h1>
+			<p
+				class="text-[clamp(1.1rem,2.5vw,1.4rem)] max-w-[900px] mx-auto mb-8 leading-relaxed text-text-secondary"
+			>
+				Transformamos tus ideas en soluciones digitales potentes y
+				atractivas. Descubre cómo podemos ayudarte a crecer.
+			</p>
+			<a
+				href="/contact"
+				class="inline-block px-8 py-4 rounded-xl font-bold text-lg bg-gray-900 text-white dark:bg-white dark:text-gray-900 hover:opacity-80 hover:-translate-y-1 transition-all duration-300"
+				>Solicitar Presupuesto</a
+			>
+		</div>
+		<HeroIllustration />
+	</section>
+
+	<main class="max-w-[1280px] mx-auto p-8">
+		<!-- Sección de Stack Tecnológico -->
+		<section class="py-16">
+			<div class="text-center mb-12">
+				<h2 class="text-4xl font-bold text-text-primary mb-4">
+					Tecnologías que Domino
+				</h2>
+				<p class="text-xl text-text-secondary max-w-3xl mx-auto">
+					Utilizo las herramientas más modernas y eficientes del
+					mercado para construir productos digitales de alto
+					rendimiento.
+				</p>
+			</div>
+
+			<div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+				<div
+					class="p-6 rounded-2xl border border-gray-200 dark:border-gray-800 text-center hover:-translate-y-1 transition-all duration-300"
+				>
+					<h3 class="font-bold text-lg text-text-primary mb-1">
+						WordPress
+					</h3>
+					<p class="text-sm text-text-secondary">CMS & Desarrollo</p>
+				</div>
+				<div
+					class="p-6 rounded-2xl border border-gray-200 dark:border-gray-800 text-center hover:-translate-y-1 transition-all duration-300"
+				>
+					<h3 class="font-bold text-lg text-text-primary mb-1">
+						Next.js
+					</h3>
+					<p class="text-sm text-text-secondary">React Framework</p>
+				</div>
+				<div
+					class="p-6 rounded-2xl border border-gray-200 dark:border-gray-800 text-center hover:-translate-y-1 transition-all duration-300"
+				>
+					<h3 class="font-bold text-lg text-text-primary mb-1">
+						Astro
+					</h3>
+					<p class="text-sm text-text-secondary">Rendimiento Web</p>
+				</div>
+				<div
+					class="p-6 rounded-2xl border border-gray-200 dark:border-gray-800 text-center hover:-translate-y-1 transition-all duration-300"
+				>
+					<h3 class="font-bold text-lg text-text-primary mb-1">
+						Hono
+					</h3>
+					<p class="text-sm text-text-secondary">Edge Framework</p>
+				</div>
+				<div
+					class="p-6 rounded-2xl border border-gray-200 dark:border-gray-800 text-center hover:-translate-y-1 transition-all duration-300"
+				>
+					<h3 class="font-bold text-lg text-text-primary mb-1">
+						Cloudflare
+					</h3>
+					<p class="text-sm text-text-secondary">Serverless Edge</p>
+				</div>
+				<div
+					class="p-6 rounded-2xl border border-gray-200 dark:border-gray-800 text-center hover:-translate-y-1 transition-all duration-300"
+				>
+					<h3 class="font-bold text-lg text-text-primary mb-1">
+						TypeScript
+					</h3>
+					<p class="text-sm text-text-secondary">Tipado Seguro</p>
+				</div>
+				<div
+					class="p-6 rounded-2xl border border-gray-200 dark:border-gray-800 text-center hover:-translate-y-1 transition-all duration-300"
+				>
+					<h3 class="font-bold text-lg text-text-primary mb-1">
+						Tailwind CSS
+					</h3>
+					<p class="text-sm text-text-secondary">Estilos Modernos</p>
+				</div>
+				<div
+					class="p-6 rounded-2xl border border-gray-200 dark:border-gray-800 text-center hover:-translate-y-1 transition-all duration-300"
+				>
+					<h3 class="font-bold text-lg text-text-primary mb-1">
+						React
+					</h3>
+					<p class="text-sm text-text-secondary">Librería UI</p>
+				</div>
+			</div>
+		</section>
+
+		<!-- Sección de Servicios Principales -->
+		<section class="py-16 border-t border-gray-200 dark:border-gray-800">
+			<div class="text-center mb-12">
+				<h2 class="text-4xl font-bold text-text-primary mb-4">
+					Servicios Principales
+				</h2>
+				<p class="text-xl text-text-secondary max-w-3xl mx-auto">
+					Soluciones completas para impulsar tu presencia digital
+				</p>
+			</div>
+
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+				<!-- Desarrollo Web a Medida -->
+				<div
+					class="p-10 rounded-2xl border border-gray-200 dark:border-gray-800 hover:-translate-y-1 transition-all duration-300"
+				>
+					<h3 class="text-2xl font-bold text-text-primary mb-4">
+						Desarrollo Web a Medida
+					</h3>
+					<p class="text-text-secondary mb-6 leading-relaxed">
+						Creamos sitios web únicos y personalizados que se
+						adaptan perfectamente a tus necesidades y objetivos de
+						negocio.
+					</p>
+					<ul class="space-y-3 mb-8">
+						<li class="text-text-secondary">
+							— Sitios web corporativos
+						</li>
+						<li class="text-text-secondary">
+							— Portafolios online
+						</li>
+						<li class="text-text-secondary">
+							— Aplicaciones web personalizadas
+						</li>
+					</ul>
+					<a
+						href="/contact"
+						class="text-text-primary font-semibold hover:opacity-70 transition-opacity"
+					>
+						Más Información →
+					</a>
+				</div>
+
+				<!-- E-commerce -->
+				<div
+					class="p-10 rounded-2xl border border-gray-200 dark:border-gray-800 hover:-translate-y-1 transition-all duration-300"
+				>
+					<h3 class="text-2xl font-bold text-text-primary mb-4">
+						E-commerce y Tiendas Online
+					</h3>
+					<p class="text-text-secondary mb-6 leading-relaxed">
+						Impulsa tus ventas con una tienda online robusta y fácil
+						de usar. Especialistas en WooCommerce.
+					</p>
+					<ul class="space-y-3 mb-8">
+						<li class="text-text-secondary">
+							— Diseño y desarrollo de tiendas
+						</li>
+						<li class="text-text-secondary">
+							— Integración de pasarelas de pago
+						</li>
+						<li class="text-text-secondary">
+							— Optimización para conversiones
+						</li>
+					</ul>
+					<a
+						href="/woocommerce"
+						class="text-text-primary font-semibold hover:opacity-70 transition-opacity"
+					>
+						Más Información →
+					</a>
+				</div>
+
+				<!-- SEO y Rendimiento -->
+				<div
+					class="p-10 rounded-2xl border border-gray-200 dark:border-gray-800 hover:-translate-y-1 transition-all duration-300"
+				>
+					<h3 class="text-2xl font-bold text-text-primary mb-4">
+						Optimización SEO y Rendimiento
+					</h3>
+					<p class="text-text-secondary mb-6 leading-relaxed">
+						Mejora la visibilidad de tu sitio web en buscadores y
+						ofrece una experiencia de usuario rápida y fluida.
+					</p>
+					<ul class="space-y-3 mb-8">
+						<li class="text-text-secondary">
+							— Auditoría SEO completa
+						</li>
+						<li class="text-text-secondary">
+							— Optimización de velocidad
+						</li>
+						<li class="text-text-secondary">
+							— Estrategias de contenido
+						</li>
+					</ul>
+					<a
+						href="/contact"
+						class="text-text-primary font-semibold hover:opacity-70 transition-opacity"
+					>
+						Más Información →
+					</a>
+				</div>
+
+				<!-- Mantenimiento y Soporte -->
+				<div
+					class="p-10 rounded-2xl border border-gray-200 dark:border-gray-800 hover:-translate-y-1 transition-all duration-300"
+				>
+					<h3 class="text-2xl font-bold text-text-primary mb-4">
+						Mantenimiento y Soporte
+					</h3>
+					<p class="text-text-secondary mb-6 leading-relaxed">
+						Asegura el funcionamiento óptimo de tu sitio web con
+						nuestros planes de mantenimiento.
+					</p>
+					<ul class="space-y-3 mb-8">
+						<li class="text-text-secondary">
+							— Actualizaciones de seguridad
+						</li>
+						<li class="text-text-secondary">
+							— Copias de seguridad regulares
+						</li>
+						<li class="text-text-secondary">
+							— Soporte técnico prioritario
+						</li>
+					</ul>
+					<a
+						href="/contact"
+						class="text-text-primary font-semibold hover:opacity-70 transition-opacity"
+					>
+						Más Información →
+					</a>
+				</div>
+			</div>
+		</section>
+
+		<!-- CTA Final -->
+		<section class="py-16 border-t border-gray-200 dark:border-gray-800">
+			<div
+				class="text-center p-12 border border-gray-200 dark:border-gray-800 rounded-2xl"
+			>
+				<h2 class="text-3xl font-bold text-text-primary mb-4">
+					¿Listo para empezar tu proyecto?
+				</h2>
+				<p class="text-xl text-text-secondary mb-8">
+					Contáctanos para una consulta gratuita y recibe tu
+					presupuesto personalizado en 24 horas
+				</p>
+				<div class="flex justify-center gap-4 flex-wrap">
+					<a
+						href="/contact"
+						class="inline-block px-8 py-4 rounded-xl font-bold text-lg bg-gray-900 text-white dark:bg-white dark:text-gray-900 hover:opacity-80 hover:-translate-y-1 transition-all duration-300"
+						>Solicitar Presupuesto Gratis</a
+					>
+					<a
+						href="/precios"
+						class="inline-block px-8 py-4 rounded-xl font-bold text-lg bg-transparent border-2 border-gray-900 text-gray-900 dark:border-white dark:text-white hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-900 hover:-translate-y-1 transition-all duration-300"
+						>Ver Precios</a
+					>
+				</div>
+			</div>
+		</section>
+	</main>
+</Layout>

@@ -1,0 +1,100 @@
+// @ts-check
+
+import { defineConfig } from 'astro/config';
+import preact from '@astrojs/preact';
+import sitemap from '@astrojs/sitemap';
+import mdx from '@astrojs/mdx';
+// Función auxiliar para slugify (inlined para evitar dependencias de TS en configuración)
+function slugify(text) {
+  return text
+    .toString()
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^\w-]+/g, '')
+    .replace(/--+/g, '-')
+    .replace(/^-+/, '')
+    .replace(/-+$/, '');
+}
+import cloudflare from '@astrojs/cloudflare';
+import pwa from '@vite-pwa/astro';
+import tailwind from '@astrojs/tailwind';
+import { loadEnv } from 'vite';
+
+const env = loadEnv(process.env.NODE_ENV || 'development', process.cwd(), '');
+
+async function getBloggerPostUrls(siteUrl) {
+  const API_KEY = env.BLOGGER_API_KEY;
+  const BLOG_ID = env.BLOGGER_BLOG_ID;
+  if (!API_KEY || !BLOG_ID) return [];
+
+  try {
+    const bloggerApiUrl = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=false&maxResults=500`;
+    const response = await fetch(bloggerApiUrl);
+    if (!response.ok) throw new Error('Failed to fetch posts from Blogger API');
+    const data = await response.json();
+    const posts = data.items || [];
+
+    return posts.map(post => {
+      return new URL(`blog/${slugify(post.title)}`, siteUrl).href;
+    });
+  } catch (error) {
+    console.warn('Could not generate sitemap for blog posts:', error.message);
+    return [];
+  }
+}
+
+// Usamos la URL de producción directamente para asegurar un sitemap correcto.
+const site = 'https://webgae.com';
+const bloggerUrls = await getBloggerPostUrls(site);
+
+// https://astro.build/config
+export default defineConfig({
+  // Usamos una variable de entorno para el dominio.
+  // En desarrollo, usará localhost. En producción, usará la URL que definas.
+  site: site,
+  output: 'server',
+  adapter: cloudflare({ platformProxy: { enabled: false } }),
+  integrations: [
+    tailwind({
+      applyBaseStyles: false, // No aplicar estilos base de Tailwind automáticamente
+    }),
+    mdx(),
+    sitemap({
+      customPages: bloggerUrls,
+    }),
+    preact(),
+    pwa({
+      registerType: 'autoUpdate',
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        navigateFallback: '/404',
+        navigateFallbackAllowlist: [/^\/blog/],
+      },
+      manifest: {
+        name: 'Webgae - Desarrollo Web Moderno',
+        short_name: 'Webgae',
+        description: 'Desarrollo web moderno y eficaz con las últimas tecnologías',
+        theme_color: '#2337ff',
+        background_color: '#ffffff',
+        display: 'standalone',
+        icons: [
+          {
+            src: '/favicon.svg',
+            sizes: 'any',
+            type: 'image/svg+xml',
+          },
+          {
+            src: '/favicon.svg',
+            sizes: '192x192',
+            type: 'image/svg+xml',
+          },
+          {
+            src: '/favicon.svg',
+            sizes: '512x512',
+            type: 'image/svg+xml',
+          },
+        ],
+      },
+    })
+  ]
+});

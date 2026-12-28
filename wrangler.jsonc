@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "astroblogeer-webgae",
+  "main": "./dist/_worker.js/index.js",
+  "compatibility_date": "2026-12-28",
+  "upload_source_maps": true,
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist"
+  },
+  "kv_namespaces": [
+    { "binding": "SESSION", "id": "75339142f2804e08bb335eec9926ede0" }
+  ],
+  "observability": { "enabled": true }
+}

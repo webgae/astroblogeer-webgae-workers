@@ -1,0 +1,352 @@
+---
+import { Image } from "astro:assets";
+import { SITE_TITLE } from "../consts";
+import Layout from "./Layout.astro";
+import FormattedDate from "../components/FormattedDate.astro";
+import ArticleCard from "../components/ArticleCard.astro";
+import ShareButtons from "../components/ShareButtons.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import TocController from "../components/TocController.jsx";
+import Giscus from "../components/Giscus.astro";
+import authorImage from "../assets/sobrejo.png";
+import BlogCTA from "../components/BlogCTA.astro";
+
+interface Post {
+	id: string;
+	title: string;
+	// ... otras propiedades que necesites en ArticleCard
+}
+interface Props {
+	title: string;
+	description: string;
+	pubDate: Date;
+	updatedDate?: Date | null;
+	relatedPosts?: Post[];
+	slug: string; // Añadimos la prop para el slug
+	post?: {
+		labels?: string[];
+	};
+}
+
+const {
+	title,
+	description,
+	pubDate,
+	updatedDate,
+	relatedPosts = [],
+	slug,
+	post,
+} = Astro.props;
+const postLabels = post?.labels || [];
+---
+
+<script
+	type="application/ld+json"
+	set:html={JSON.stringify({
+		"@context": "https://schema.org",
+		"@type": "BlogPosting",
+		headline: title,
+		description: description,
+		datePublished: pubDate.toISOString(),
+		dateModified: updatedDate
+			? updatedDate.toISOString()
+			: pubDate.toISOString(),
+		author: {
+			"@type": "Person",
+			name: "Joaquín",
+			url: new URL("/", Astro.site).href,
+			sameAs: ["https://github.com/Webgae"],
+		},
+		publisher: {
+			"@type": "Organization",
+			name: SITE_TITLE,
+			url: Astro.site,
+			logo: {
+				"@type": "ImageObject",
+				url: new URL("/favicon.svg", Astro.site).href,
+				width: 32,
+				height: 32,
+			},
+			sameAs: [new URL("/", Astro.site).href],
+		},
+		mainEntityOfPage: {
+			"@type": "WebPage",
+			"@id": Astro.url.href,
+		},
+		url: Astro.url.href,
+		image: {
+			"@type": "ImageObject",
+			url: new URL("/favicon.svg", Astro.site).href,
+			width: 1200,
+			height: 630,
+		},
+		articleSection: "Tecnología",
+		keywords: "desarrollo web, javascript, astro, react, frontend",
+		wordCount: 1500, // Puedes calcular esto dinámicamente
+		timeRequired: "PT5M", // Tiempo estimado de lectura
+		inLanguage: "es-ES",
+		isPartOf: {
+			"@type": "Blog",
+			name: SITE_TITLE,
+			"@id": new URL("/", Astro.site).href,
+		},
+	})}
+/>
+<Layout title={title} description={description}>
+	<article>
+		<div class="max-w-4xl mx-auto px-4 pt-8 pb-12">
+			<div class="mb-8">
+				<Breadcrumbs
+					crumbs={[
+						{ label: "Inicio", href: "/" },
+						{ label: "Blog", href: "/blog" },
+						{ label: title },
+					]}
+				/>
+			</div>
+
+			<header class="text-center mb-12">
+				<h1
+					class="text-4xl md:text-5xl font-bold text-[rgb(var(--black))] mb-6 leading-tight"
+				>
+					{title}
+				</h1>
+				<div
+					class="flex justify-center gap-6 mb-6 text-sm text-[var(--text-muted)]"
+				>
+					<div
+						class="flex items-center gap-2 bg-[rgba(var(--gray),0.1)] px-3 py-1 rounded-full"
+					>
+						<FormattedDate date={pubDate} />
+					</div>
+					{
+						updatedDate && (
+							<div class="flex items-center gap-2 bg-[rgba(var(--gray),0.1)] px-3 py-1 rounded-full italic">
+								Actualizado:{" "}
+								<FormattedDate date={updatedDate} />
+							</div>
+						)
+					}
+				</div>
+				<hr
+					class="border-t border-[rgba(var(--gray-light),0.3)] w-1/2 mx-auto"
+				/>
+			</header>
+
+			<div
+				class="prose prose-custom max-w-none prose-headings:text-[rgb(var(--black))] prose-headings:font-bold prose-a:text-[var(--action-blue)] prose-a:no-underline hover:prose-a:underline prose-img:rounded-xl prose-img:shadow-lg"
+			>
+				<slot />
+			</div>
+
+			<!-- Etiquetas de categorías -->
+			{
+				postLabels && postLabels.length > 0 && (
+					<div class="mt-12 pt-8 border-t border-[rgba(var(--gray-light),0.3)]">
+						<h3 class="text-sm font-bold text-[var(--text-muted)] mb-4 uppercase tracking-wider text-center">
+							Temas relacionados
+						</h3>
+						<div class="flex flex-wrap justify-center gap-3">
+							{postLabels.map((label) => (
+								<a
+									href={`/blog?categoria=${encodeURIComponent(label)}`}
+									class="inline-block bg-[rgba(var(--gray),0.1)] text-[var(--gray-dark)] dark:text-gray-300 px-4 py-2 text-sm font-medium rounded-full transition-all duration-300 hover:bg-[var(--accent)] hover:text-white"
+								>
+									#{label}
+								</a>
+							))}
+						</div>
+					</div>
+				)
+			}
+		</div>
+
+		<BlogCTA />
+
+		<div class="max-w-4xl mx-auto px-4 pb-16">
+			<!-- Sección del Autor -->
+			<section
+				class="my-12 py-8 border-t border-b border-[rgba(var(--gray-light),0.2)]"
+			>
+				<div
+					class="flex flex-col md:flex-row items-center gap-6 max-w-3xl mx-auto p-6 bg-[rgba(var(--gray-light),0.05)] rounded-xl border border-[rgba(var(--gray-light),0.3)] dark:bg-[rgba(var(--gray-light),0.1)] dark:border-[rgba(var(--gray-light),0.2)]"
+				>
+					<div class="shrink-0">
+						<Image
+							src={authorImage}
+							alt="Foto de Joaquín"
+							loading="lazy"
+							width={80}
+							height={80}
+							class="rounded-full object-cover border-2 border-[var(--accent)]"
+						/>
+					</div>
+					<div class="text-center md:text-left">
+						<h3
+							class="text-xl font-bold text-[rgb(var(--gray-dark))] mb-1 dark:text-[rgb(var(--black))]"
+						>
+							Joaquín
+						</h3>
+						<p
+							class="text-[var(--accent)] font-medium text-sm mb-4"
+						>
+							Desarrollador Web Full Stack
+						</p>
+						<p
+							class="text-[rgb(var(--gray))] leading-relaxed text-sm mb-6"
+						>
+							Especialista en desarrollo web moderno con
+							tecnologías como Astro, React, Next.js y WordPress.
+							Me apasiona crear soluciones digitales de alto
+							rendimiento que combinen funcionalidad excepcional
+							con experiencias de usuario inolvidables.
+						</p>
+						<div class="flex justify-center md:justify-start gap-4">
+							<a
+								href="/about"
+								class="text-[var(--accent)] no-underline font-medium text-sm transition-colors duration-300 hover:text-[var(--accent-dark)] hover:underline"
+								>Sobre mí</a
+							>
+							<a
+								href="/contact"
+								class="text-[var(--accent)] no-underline font-medium text-sm transition-colors duration-300 hover:text-[var(--accent-dark)] hover:underline"
+								>Contactar</a
+							>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			{
+				relatedPosts.length > 0 && (
+					<section class="mt-16 pt-8 border-t border-[rgb(var(--gray-light))] dark:border-[rgb(var(--gray-light))]">
+						<h2 class="text-center text-3xl mb-8">
+							Artículos Relacionados
+						</h2>
+						<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+							{relatedPosts.map((p) => (
+								<ArticleCard post={p} />
+							))}
+						</div>
+					</section>
+				)
+			}
+
+			<div class="mt-12">
+				<ShareButtons title={title} shareUrl={Astro.url.href} />
+			</div>
+
+			<!-- Nuevo sistema de comentarios con Giscus -->
+			<div class="mt-16">
+				<Giscus />
+			</div>
+		</div>
+	</article>
+
+	<!-- Usamos el slot "floating" para que el componente se renderice fuera de #page-wrapper -->
+	<TocController
+		slot="floating"
+		contentSelector=".prose-custom"
+		client:idle
+	/>
+</Layout>
+
+<style is:global>
+	.video-cta {
+		display: flex;
+		align-items: center;
+		gap: 1.5rem;
+		background: #fbfbfb;
+		border: 1px solid rgba(0, 0, 0, 0.05);
+		border-radius: 12px;
+		padding: 1.25rem 1.5rem;
+		margin: 2.5rem 0;
+		cursor: pointer;
+		transition: all 0.2s ease-in-out;
+		user-select: none;
+	}
+
+	.dark .video-cta {
+		background: #111;
+		border-color: rgba(255, 255, 255, 0.05);
+	}
+
+	.video-cta:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.1);
+		border-color: rgba(0, 0, 0, 0.1);
+	}
+
+	.dark .video-cta:hover {
+		box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.5);
+		border-color: rgba(255, 255, 255, 0.1);
+	}
+
+	.video-cta-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 48px;
+		height: 48px;
+		background: #000;
+		color: #fff;
+		border-radius: 50%;
+		flex-shrink: 0;
+		transition: transform 0.2s ease;
+	}
+
+	.dark .video-cta-icon {
+		background: #fff;
+		color: #000;
+	}
+
+	.video-cta:hover .video-cta-icon {
+		transform: scale(1.1);
+	}
+
+	.video-cta-content {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.video-cta-title {
+		font-weight: 600;
+		font-size: 1.1rem;
+		color: #111;
+		line-height: 1.2;
+	}
+
+	.dark .video-cta-title {
+		color: #eee;
+	}
+
+	.video-cta-subtitle {
+		font-size: 0.9rem;
+		color: #666;
+	}
+
+	.dark .video-cta-subtitle {
+		color: #888;
+	}
+
+	@media (max-width: 640px) {
+		.video-cta {
+			padding: 1rem;
+			gap: 1rem;
+		}
+
+		.video-cta-icon {
+			width: 40px;
+			height: 40px;
+		}
+
+		.video-cta-title {
+			font-size: 1rem;
+		}
+
+		.video-cta-subtitle {
+			font-size: 0.8rem;
+		}
+	}
+</style>

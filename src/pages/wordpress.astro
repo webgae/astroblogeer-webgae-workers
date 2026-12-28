@@ -1,0 +1,250 @@
+---
+import Layout from "../layouts/Layout.astro";
+import BaseHead from "../components/BaseHead.astro";
+import HeroIllustration from "../components/HeroIllustration.astro";
+
+const pageTitle = "Experto WordPress - Desarrollo y Mantenimiento Profesional";
+const description =
+	"Especialista en WordPress para desarrollo, personalización y optimización de tu sitio web. Soluciones profesionales y soporte experto.";
+---
+
+<Layout title={pageTitle} description={description}>
+	<BaseHead title={pageTitle} description={description} />
+
+	<!-- Hero Section minimalista -->
+	<section
+		class="hero-dots relative z-10 w-screen -ml-[calc(50vw-50%)] -mr-[calc(50vw-50%)] text-center border-b border-gray-200 dark:border-gray-800 overflow-hidden"
+	>
+		<div
+			class="relative z-10 max-w-[1200px] mx-auto py-[clamp(4rem,10vh,8rem)] px-8"
+		>
+			<h1
+				class="text-[clamp(2.5rem,5vw,4rem)] mb-6 text-text-primary font-extrabold tracking-tight leading-tight"
+			>
+				{pageTitle}
+			</h1>
+			<p
+				class="text-[clamp(1.1rem,2.5vw,1.4rem)] max-w-[700px] mx-auto mb-10 leading-relaxed text-text-secondary"
+			>
+				Transformo tu visión digital en realidad con WordPress. Experto
+				certificado con años de experiencia en desarrollo y
+				optimización.
+			</p>
+			<div class="flex gap-4 justify-center flex-wrap">
+				<a
+					href="/contact"
+					class="inline-block px-8 py-4 rounded-xl font-bold text-lg bg-gray-900 text-white dark:bg-white dark:text-gray-900 hover:opacity-80 hover:-translate-y-1 transition-all duration-300"
+					>Consulta Gratuita</a
+				>
+				<a
+					href="#servicios"
+					class="inline-block px-8 py-4 rounded-xl font-bold text-lg bg-transparent border-2 border-gray-900 text-gray-900 dark:border-white dark:text-white hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-900 hover:-translate-y-1 transition-all duration-300"
+					>Ver Servicios</a
+				>
+			</div>
+		</div>
+		<HeroIllustration />
+	</section>
+
+	<main class="max-w-[1280px] mx-auto px-8 py-16">
+		<section class="flex flex-col gap-16">
+			<!-- Intro Section - Sin imagen -->
+			<article class="max-w-3xl mx-auto text-center">
+				<h2 class="text-[2.5rem] text-text-primary mb-6 font-extrabold">
+					Tu Sitio WordPress en Manos de un Experto
+				</h2>
+				<p class="text-[1.2rem] text-text-secondary leading-relaxed">
+					Soy un desarrollador WordPress certificado con años de
+					experiencia en la creación, personalización y optimización
+					de sitios web. ¿Tu WordPress no cumple tus expectativas? ¡Yo
+					lo transformo!
+				</p>
+			</article>
+
+			<div id="servicios">
+				<div class="text-center mb-12">
+					<h2 class="text-4xl text-text-primary mb-4 font-extrabold">
+						Servicios Especializados
+					</h2>
+					<p
+						class="text-xl text-text-secondary max-w-[600px] mx-auto"
+					>
+						Servicios completos para que tu sitio funcione
+						perfectamente
+					</p>
+				</div>
+
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+					<!-- Card 1 -->
+					<div
+						class="relative bg-card-bg dark:bg-component-bg p-10 rounded-2xl border border-gray-200 dark:border-gray-800 hover:-translate-y-1 transition-all duration-300"
+					>
+						<h3 class="text-text-primary text-xl mb-6 font-bold">
+							Configuración y Setup
+						</h3>
+						<ul class="list-none p-0 m-0 space-y-3">
+							<li class="text-text-secondary leading-relaxed">
+								— Instalación y configuración completa de
+								WordPress
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								— Configuración de hosting y dominio
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								— Instalación y configuración de plugins
+								esenciales
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								— Configuración de SEO y Analytics
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								— Optimización de velocidad y rendimiento
+							</li>
+						</ul>
+					</div>
+
+					<!-- Card 2 -->
+					<div
+						class="relative bg-card-bg dark:bg-component-bg p-10 rounded-2xl border border-gray-200 dark:border-gray-800 hover:-translate-y-1 transition-all duration-300"
+					>
+						<h3 class="text-text-primary text-xl mb-6 font-bold">
+							Desarrollo y Personalización
+						</h3>
+						<ul class="list-none p-0 m-0 space-y-3">
+							<li class="text-text-secondary leading-relaxed">
+								— Creación de temas WordPress personalizados
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								— Desarrollo de plugins a medida
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								— Diseño responsivo y optimización mobile
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								— Integración con APIs y servicios externos
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								— Customización de funcionalidades existentes
+							</li>
+						</ul>
+					</div>
+
+					<!-- Card 3 -->
+					<div
+						class="relative bg-card-bg dark:bg-component-bg p-10 rounded-2xl border border-gray-200 dark:border-gray-800 hover:-translate-y-1 transition-all duration-300"
+					>
+						<h3 class="text-text-primary text-xl mb-6 font-bold">
+							Optimización y Rendimiento
+						</h3>
+						<ul class="list-none p-0 m-0 space-y-3">
+							<li class="text-text-secondary leading-relaxed">
+								— Auditoría completa de rendimiento
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								— Optimización de velocidad y Core Web Vitals
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								— Optimización de imágenes y recursos
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								— Implementación de caché avanzado
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								— Optimización para motores de búsqueda
+							</li>
+						</ul>
+					</div>
+
+					<!-- Card 4 -->
+					<div
+						class="relative bg-card-bg dark:bg-component-bg p-10 rounded-2xl border border-gray-200 dark:border-gray-800 hover:-translate-y-1 transition-all duration-300"
+					>
+						<h3 class="text-text-primary text-xl mb-6 font-bold">
+							Mantenimiento y Seguridad
+						</h3>
+						<ul class="list-none p-0 m-0 space-y-3">
+							<li class="text-text-secondary leading-relaxed">
+								— Planes de mantenimiento mensual
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								— Actualizaciones regulares y seguridad
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								— Copias de seguridad automáticas
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								— Monitoreo 24/7 y soporte técnico
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								— Consultoría para crecimiento del sitio
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+
+			<!-- Benefits Section -->
+			<article
+				class="border-t border-gray-200 dark:border-gray-800 pt-16"
+			>
+				<div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-12">
+					<div>
+						<h2 class="text-text-primary text-2xl mb-8 font-bold">
+							¿Por qué elegirme?
+						</h2>
+						<ul class="list-none p-0 m-0 space-y-4">
+							<li class="text-text-secondary leading-relaxed">
+								→ Desarrollador WordPress certificado con años
+								de experiencia
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								→ Soluciones personalizadas y de alta calidad
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								→ Pasión por el éxito digital de tu negocio
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								→ Soporte en español y disponibilidad inmediata
+							</li>
+						</ul>
+					</div>
+
+					<div>
+						<h2 class="text-text-primary text-2xl mb-8 font-bold">
+							Beneficios de trabajar conmigo
+						</h2>
+						<ul class="list-none p-0 m-0 space-y-4">
+							<li class="text-text-secondary leading-relaxed">
+								→ Sitio web más rápido y profesional
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								→ Mayor seguridad y estabilidad
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								→ Mejor posicionamiento en Google
+							</li>
+							<li class="text-text-secondary leading-relaxed">
+								→ Mayor conversión y resultados
+							</li>
+						</ul>
+					</div>
+				</div>
+
+				<!-- CTA minimalista -->
+				<div
+					class="text-center p-12 border border-gray-200 dark:border-gray-800 rounded-2xl"
+				>
+					<p class="text-2xl mb-8 font-semibold text-text-primary">
+						¿Listo para llevar tu sitio WordPress al siguiente
+						nivel?
+					</p>
+					<a
+						href="/contact"
+						class="inline-block px-8 py-4 rounded-xl font-bold text-lg bg-gray-900 text-white dark:bg-white dark:text-gray-900 hover:opacity-80 hover:-translate-y-1 transition-all duration-300"
+						>Contacta Ahora — Consulta Gratuita</a
+					>
+				</div>
+			</article>
+		</section>
+	</main>
+</Layout>

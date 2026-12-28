@@ -1,0 +1,580 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface ProjectMeta {
+	title: string;
+	sector: string;
+	category: string;
+	featured?: boolean;
+}
+
+const projectMetadata: Record<string, ProjectMeta> = {
+	"1": {
+		title: "Lumen",
+		sector: "Iluminación y domótica",
+		category: "Web corporativa",
+		featured: true,
+	},
+	"2": {
+		title: "Volta",
+		sector: "Energía renovable",
+		category: "Web corporativa",
+		featured: true,
+	},
+	"3": {
+		title: "Estructura",
+		sector: "Construcción e ingeniería",
+		category: "Web corporativa",
+	},
+	"4": {
+		title: "Limpia",
+		sector: "Servicios de limpieza",
+		category: "Web corporativa",
+	},
+	"5": {
+		title: "Dentalia",
+		sector: "Clínica dental",
+		category: "Salud y bienestar",
+	},
+	"6": {
+		title: "Voltio",
+		sector: "Movilidad eléctrica",
+		category: "Producto y tecnología",
+		featured: true,
+	},
+	"7": {
+		title: "Órbita",
+		sector: "Tecnología aeroespacial",
+		category: "Producto y tecnología",
+	},
+	"8": {
+		title: "MONO.",
+		sector: "Estudio creativo",
+		category: "Estudio y arquitectura",
+	},
+	"9": {
+		title: "Nómada",
+		sector: "Refugios y estancias",
+		category: "Estudio y arquitectura",
+		featured: true,
+	},
+	"10": {
+		title: "Aula",
+		sector: "Aprendizaje digital",
+		category: "Producto y tecnología",
+	},
+	"11": {
+		title: "Kronos",
+		sector: "IA y ciberseguridad",
+		category: "Producto y tecnología",
+	},
+	"12": {
+		title: "Sana",
+		sector: "Telemedicina y salud",
+		category: "Salud y bienestar",
+	},
+	"13": {
+		title: "Terra",
+		sector: "Mercado orgánico",
+		category: "Tienda online",
+		featured: true,
+	},
+	"14": {
+		title: "Vértice",
+		sector: "Estudio de arquitectura",
+		category: "Estudio y arquitectura",
+		featured: true,
+	},
+	"15": {
+		title: "Nexo",
+		sector: "Finanzas e inversión",
+		category: "Producto y tecnología",
+	},
+	"16": {
+		title: "Aura",
+		sector: "Tecnología sostenible",
+		category: "Producto y tecnología",
+	},
+};
+
+const modules = import.meta.glob(
+	"../assets/portofolio/*.{jpg,jpeg,png,webp,avif}",
+	{ eager: true },
+) as Record<string, { default: ImageMetadata }>;
+
+const rawProjects = Object.entries(modules)
+	.sort(([pathA], [pathB]) =>
+		pathA.localeCompare(pathB, undefined, { numeric: true }),
+	)
+	.map(([path, imageModule], index) => {
+		const image = imageModule.default;
+		const filename = path.split("/").pop() ?? path;
+		const stem = filename.replace(/\.[^.]+$/, "");
+		const meta = projectMetadata[stem];
+		const fallbackTitle = /^\d+$/.test(stem)
+			? `Proyecto ${stem}`
+			: stem.replace(/[_-]+/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+
+		return {
+			id: stem,
+			index,
+			image,
+			title: meta?.title ?? fallbackTitle,
+			sector: meta?.sector ?? "Diseño y desarrollo web",
+			category: meta?.category ?? "Web corporativa",
+			featured: Boolean(meta?.featured),
+			alt: `${meta?.title ?? fallbackTitle} — ${meta?.sector ?? "Diseño y desarrollo web"}`,
+		};
+	});
+
+// Mostrar los destacados primero en la vista inicial para lograr variedad visual
+const projects = [
+	...rawProjects.filter((p) => p.featured),
+	...rawProjects.filter((p) => !p.featured),
+].map((project, displayIndex) => ({
+	...project,
+	number: String(displayIndex + 1).padStart(2, "0"),
+}));
+
+const INITIAL_VISIBLE = 6;
+const categories = [
+	"Todos",
+	...Array.from(new Set(projects.map((p) => p.category))),
+];
+---
+
+<section
+	id="portfolio"
+	class="bg-white px-6 py-20 dark:bg-gray-900 sm:px-8 lg:py-24"
+	data-portfolio-showcase
+	data-initial-visible={INITIAL_VISIBLE}
+>
+	<div class="mx-auto max-w-content">
+		<!-- Encabezado y contador -->
+		<div class="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+			<div class="max-w-2xl">
+				<h2 class="text-3xl font-bold tracking-tight text-neutral-950 [text-wrap:balance] dark:text-white md:text-4xl">
+					Portafolio
+				</h2>
+				<p class="mt-3 text-base leading-relaxed text-neutral-600 dark:text-neutral-400 md:text-lg">
+					Selección de webs corporativas, tiendas online y diseños a medida.
+					Pulsa cualquier proyecto para verlo en grande.
+				</p>
+			</div>
+
+			<p
+				id="portfolio-count"
+				class="text-sm font-medium tabular-nums text-neutral-500 dark:text-neutral-400 whitespace-nowrap"
+			>
+				{INITIAL_VISIBLE} de {projects.length} proyectos
+			</p>
+		</div>
+
+		{
+			projects.length > 0 ? (
+				<>
+					<!-- Filtros interactivos por categoría -->
+					<div
+						class="mb-10 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+						role="tablist"
+						aria-label="Filtrar proyectos por categoría"
+					>
+						{categories.map((category, idx) => (
+							<button
+								type="button"
+								role="tab"
+								aria-selected={idx === 0 ? "true" : "false"}
+								data-filter-btn={category}
+								class:list={[
+									"min-h-[40px] shrink-0 whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-white",
+									idx === 0
+										? "border-neutral-950 bg-neutral-950 text-white dark:border-white dark:bg-white dark:text-neutral-950"
+										: "border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400 hover:text-neutral-950 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:text-white",
+								]}
+							>
+								{category}
+							</button>
+						))}
+					</div>
+
+					<!-- Cuadrícula editorial 2 columnas para que los mockups sean grandes y nítidos -->
+					<div
+						id="portfolio-grid"
+						class="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2"
+					>
+						{projects.map((project, idx) => (
+							<article
+								data-portfolio-card
+								data-category={project.category}
+								data-index={idx}
+								data-title={project.title}
+								data-sector={project.sector}
+								data-src={project.image.src}
+								data-alt={project.alt}
+								data-number={project.number}
+								class:list={[
+									"group flex flex-col",
+									idx >= INITIAL_VISIBLE ? "hidden" : "",
+								]}
+							>
+								<button
+									type="button"
+									data-open-lightbox
+									aria-label={`Ver ${project.title} en grande`}
+									class="flex w-full flex-col text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-900 dark:focus-visible:outline-white"
+								>
+									<div class="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100 transition-colors duration-200 group-hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900 dark:group-hover:border-neutral-600">
+										<Image
+											src={project.image}
+											alt={project.alt}
+											width={project.image.width}
+											height={project.image.height}
+											sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 584px"
+											loading="lazy"
+											decoding="async"
+											class="h-full w-full rounded-none object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+										/>
+									</div>
+
+									<div class="mt-4 flex items-baseline justify-between gap-4 border-b border-neutral-200 pb-4 dark:border-neutral-800">
+										<div class="min-w-0">
+											<div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+												<h3 class="text-lg font-semibold tracking-tight text-neutral-950 dark:text-white">
+													{project.title}
+												</h3>
+												<span class="text-sm text-neutral-500 dark:text-neutral-400">
+													{project.sector}
+												</span>
+											</div>
+											<p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+												{project.category}
+											</p>
+										</div>
+
+										<div class="flex shrink-0 items-center gap-2 text-xs font-medium text-neutral-500 transition-colors duration-200 group-hover:text-neutral-950 dark:text-neutral-400 dark:group-hover:text-white">
+											<span class="tabular-nums">{project.number}</span>
+											<svg
+												class="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+												viewBox="0 0 24 24"
+												fill="none"
+												stroke="currentColor"
+												stroke-width="1.75"
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												aria-hidden="true"
+											>
+												<path d="M7 17 17 7"></path>
+												<path d="M8 7h9v9"></path>
+											</svg>
+										</div>
+									</div>
+								</button>
+							</article>
+						))}
+					</div>
+
+					<!-- Botón ver más / ver menos -->
+					{projects.length > INITIAL_VISIBLE && (
+						<div class="mt-12 flex justify-center">
+							<button
+								id="portfolio-toggle-all"
+								type="button"
+								data-expanded="false"
+								class="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-neutral-300 bg-white px-6 py-2.5 text-sm font-semibold text-neutral-950 transition-colors duration-200 hover:border-neutral-950 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:border-white dark:hover:bg-neutral-800 dark:focus-visible:outline-white"
+							>
+								<span data-toggle-label>
+									Ver todos los proyectos ({projects.length})
+								</span>
+								<svg
+									data-toggle-icon
+									class="h-4 w-4 transition-transform duration-200"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+								>
+									<path d="m6 9 6 6 6-6"></path>
+								</svg>
+							</button>
+						</div>
+					)}
+
+					<!-- Visor nativo a pantalla completa -->
+					<dialog
+						id="portfolio-lightbox"
+						aria-label="Vista ampliada del proyecto"
+						class="m-auto w-[calc(100%-2rem)] max-w-6xl rounded-2xl border border-neutral-200 bg-white p-0 text-neutral-950 shadow-2xl backdrop:bg-neutral-950/85 backdrop:backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-950 dark:text-white"
+					>
+						<div class="flex items-center justify-between gap-4 border-b border-neutral-200 px-5 py-4 dark:border-neutral-800 sm:px-6">
+							<div class="min-w-0">
+								<p
+									id="lightbox-title"
+									class="truncate text-base font-semibold text-neutral-950 dark:text-white sm:text-lg"
+								></p>
+								<p
+									id="lightbox-meta"
+									class="truncate text-xs text-neutral-500 dark:text-neutral-400 sm:text-sm"
+								></p>
+							</div>
+
+							<div class="flex shrink-0 items-center gap-2">
+								<span
+									id="lightbox-counter"
+									class="mr-2 hidden text-xs font-medium tabular-nums text-neutral-500 dark:text-neutral-400 sm:inline"
+								></span>
+								<button
+									id="lightbox-prev"
+									type="button"
+									aria-label="Proyecto anterior"
+									class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-200 text-neutral-700 transition-colors hover:border-neutral-400 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-800 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:text-white dark:focus-visible:outline-white"
+								>
+									<svg
+										class="h-4 w-4"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"
+									>
+										<path d="m15 18-6-6 6-6"></path>
+									</svg>
+								</button>
+								<button
+									id="lightbox-next"
+									type="button"
+									aria-label="Siguiente proyecto"
+									class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-200 text-neutral-700 transition-colors hover:border-neutral-400 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-800 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:text-white dark:focus-visible:outline-white"
+								>
+									<svg
+										class="h-4 w-4"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"
+									>
+										<path d="m9 18 6-6-6-6"></path>
+									</svg>
+								</button>
+								<button
+									id="lightbox-close"
+									type="button"
+									aria-label="Cerrar vista ampliada"
+									class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-200 text-neutral-700 transition-colors hover:border-neutral-400 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-800 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:text-white dark:focus-visible:outline-white"
+								>
+									<svg
+										class="h-4 w-4"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"
+									>
+										<path d="M18 6 6 18"></path>
+										<path d="m6 6 12 12"></path>
+									</svg>
+								</button>
+							</div>
+						</div>
+
+						<div class="bg-neutral-100 p-3 dark:bg-neutral-900 sm:p-5">
+							<img
+								id="lightbox-image"
+								src=""
+								alt=""
+								class="mx-auto max-h-[75vh] w-full rounded-lg object-contain"
+							/>
+						</div>
+					</dialog>
+				</>
+			) : (
+				<div class="rounded-xl border border-dashed border-neutral-300 px-6 py-12 text-center text-sm text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
+					Próximamente publicaremos aquí el portafolio.
+				</div>
+			)
+		}
+	</div>
+</section>
+
+<script>
+	function initPortfolioShowcase() {
+		const root = document.querySelector<HTMLElement>("[data-portfolio-showcase]");
+		if (!root || root.dataset.initialized === "true") return;
+		root.dataset.initialized = "true";
+
+		const initialVisible = Number(root.dataset.initialVisible || 6);
+		const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-portfolio-card]"));
+		const filterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-filter-btn]"));
+		const toggleBtn = root.querySelector<HTMLButtonElement>("#portfolio-toggle-all");
+		const toggleLabel = root.querySelector<HTMLElement>("[data-toggle-label]");
+		const toggleIcon = root.querySelector<SVGElement>("[data-toggle-icon]");
+		const countEl = root.querySelector<HTMLElement>("#portfolio-count");
+
+		const dialog = root.querySelector<HTMLDialogElement>("#portfolio-lightbox");
+		const lbImage = root.querySelector<HTMLImageElement>("#lightbox-image");
+		const lbTitle = root.querySelector<HTMLElement>("#lightbox-title");
+		const lbMeta = root.querySelector<HTMLElement>("#lightbox-meta");
+		const lbCounter = root.querySelector<HTMLElement>("#lightbox-counter");
+		const lbPrev = root.querySelector<HTMLButtonElement>("#lightbox-prev");
+		const lbNext = root.querySelector<HTMLButtonElement>("#lightbox-next");
+		const lbClose = root.querySelector<HTMLButtonElement>("#lightbox-close");
+
+		let activeCategory = "Todos";
+		let isExpanded = false;
+		let activeLightboxList: HTMLElement[] = cards;
+		let activeLightboxIndex = 0;
+
+		const activeBtnClasses = [
+			"border-neutral-950",
+			"bg-neutral-950",
+			"text-white",
+			"dark:border-white",
+			"dark:bg-white",
+			"dark:text-neutral-950",
+		];
+		const inactiveBtnClasses = [
+			"border-neutral-200",
+			"bg-white",
+			"text-neutral-700",
+			"hover:border-neutral-400",
+			"hover:text-neutral-950",
+			"dark:border-neutral-800",
+			"dark:bg-neutral-900",
+			"dark:text-neutral-300",
+			"dark:hover:border-neutral-600",
+			"dark:hover:text-white",
+		];
+
+		function updateView() {
+			const matching = cards.filter(
+				(card) => activeCategory === "Todos" || card.dataset.category === activeCategory,
+			);
+			const limit = activeCategory === "Todos" && !isExpanded ? initialVisible : matching.length;
+			let shown = 0;
+
+			cards.forEach((card) => {
+				const matches =
+					activeCategory === "Todos" || card.dataset.category === activeCategory;
+				if (matches && shown < limit) {
+					card.classList.remove("hidden");
+					shown += 1;
+				} else {
+					card.classList.add("hidden");
+				}
+			});
+
+			if (countEl) {
+				if (activeCategory === "Todos") {
+					countEl.textContent = `${shown} de ${cards.length} proyectos`;
+				} else {
+					countEl.textContent = `${matching.length} ${matching.length === 1 ? "proyecto" : "proyectos"}`;
+				}
+			}
+
+			if (toggleBtn) {
+				if (activeCategory === "Todos" && cards.length > initialVisible) {
+					toggleBtn.classList.remove("hidden");
+					toggleBtn.dataset.expanded = String(isExpanded);
+					if (toggleLabel) {
+						toggleLabel.textContent = isExpanded
+							? "Mostrar selección destacada"
+							: `Ver todos los proyectos (${cards.length})`;
+					}
+					if (toggleIcon) {
+						toggleIcon.classList.toggle("rotate-180", isExpanded);
+					}
+				} else {
+					toggleBtn.classList.add("hidden");
+				}
+			}
+
+			activeLightboxList = matching;
+		}
+
+		function setActiveFilter(category: string) {
+			activeCategory = category;
+			filterBtns.forEach((btn) => {
+				const isActive = btn.dataset.filterBtn === category;
+				btn.setAttribute("aria-selected", String(isActive));
+				if (isActive) {
+					btn.classList.remove(...inactiveBtnClasses);
+					btn.classList.add(...activeBtnClasses);
+				} else {
+					btn.classList.remove(...activeBtnClasses);
+					btn.classList.add(...inactiveBtnClasses);
+				}
+			});
+			updateView();
+		}
+
+		function renderLightbox(index: number) {
+			if (!activeLightboxList.length || !lbImage || !lbTitle || !lbMeta || !lbCounter) return;
+			const safeIndex = (index + activeLightboxList.length) % activeLightboxList.length;
+			activeLightboxIndex = safeIndex;
+			const card = activeLightboxList[safeIndex];
+			lbImage.src = card.dataset.src || "";
+			lbImage.alt = card.dataset.alt || "";
+			lbTitle.textContent = card.dataset.title || "";
+			lbMeta.textContent = `${card.dataset.sector || ""} · ${card.dataset.category || ""}`;
+			lbCounter.textContent = `${String(safeIndex + 1).padStart(2, "0")} / ${String(activeLightboxList.length).padStart(2, "0")}`;
+		}
+
+		function openLightbox(card: HTMLElement) {
+			if (!dialog) return;
+			const idx = activeLightboxList.indexOf(card);
+			renderLightbox(idx >= 0 ? idx : 0);
+			dialog.showModal();
+		}
+
+		filterBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				setActiveFilter(btn.dataset.filterBtn || "Todos");
+			});
+		});
+
+		toggleBtn?.addEventListener("click", () => {
+			isExpanded = !isExpanded;
+			updateView();
+		});
+
+		cards.forEach((card) => {
+			const openBtn = card.querySelector<HTMLButtonElement>("[data-open-lightbox]");
+			openBtn?.addEventListener("click", () => openLightbox(card));
+		});
+
+		lbPrev?.addEventListener("click", () => renderLightbox(activeLightboxIndex - 1));
+		lbNext?.addEventListener("click", () => renderLightbox(activeLightboxIndex + 1));
+		lbClose?.addEventListener("click", () => dialog?.close());
+
+		dialog?.addEventListener("click", (event) => {
+			if (event.target === dialog) {
+				dialog.close();
+			}
+		});
+
+		dialog?.addEventListener("keydown", (event) => {
+			if (event.key === "ArrowLeft") {
+				event.preventDefault();
+				renderLightbox(activeLightboxIndex - 1);
+			} else if (event.key === "ArrowRight") {
+				event.preventDefault();
+				renderLightbox(activeLightboxIndex + 1);
+			}
+		});
+
+		updateView();
+	}
+
+	initPortfolioShowcase();
+	document.addEventListener("astro:page-load", initPortfolioShowcase);
+</script>

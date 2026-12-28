@@ -1,0 +1,631 @@
+---
+// HeroAnimation.astro
+// Animación moderna, premium y de alto rendimiento para el Hero de Webgae
+// Temática: "Desarrollo Web Ultra-Rápido"
+// - Capa Aurora: Ondas luminosas orgánicas aceleradas por GPU (cian, azul eléctrico, violeta)
+// - Capa Grid: Cuadrícula tecnológica con máscara radial orgánica
+// - Capa Constelación y Paquetes de Datos: Canvas interactivo de nodos interconectados
+//   con paquetes de datos de alta velocidad fluyendo entre conexiones
+// - Rendimiento óptimo: DPR limitado a 2, pausa automática fuera del viewport con IntersectionObserver,
+//   gestión de ciclo de vida con Astro ViewTransitions y respeto a prefers-reduced-motion.
+---
+
+<div
+	class="hero-animation-container absolute inset-0 overflow-hidden pointer-events-none select-none z-0"
+	aria-hidden="true"
+>
+	<!-- Capa 1: Aurora Mesh / Resplandor atmosférico premium -->
+	<div class="aurora-mesh absolute inset-0">
+		<div class="aurora-orb orb-cyan"></div>
+		<div class="aurora-orb orb-blue"></div>
+		<div class="aurora-orb orb-violet"></div>
+	</div>
+
+	<!-- Capa 2: Cuadrícula tecnológica con degradado radial de viñeta -->
+	<div class="tech-grid absolute inset-0"></div>
+
+	<!-- Capa 3: Haz de escaneo de alta velocidad -->
+	<div class="scan-beam absolute inset-x-0"></div>
+
+	<!-- Capa 4: Canvas interactivo de red de nodos y pulsos de datos ultra-rápidos -->
+	<canvas id="hero-network-canvas" class="absolute inset-0 w-full h-full"></canvas>
+</div>
+
+<style>
+	.hero-animation-container {
+		/* Aislamiento de capas de renderizado para máxima fluidez a 60/120fps */
+		contain: strict;
+		will-change: transform;
+	}
+
+	/* Capa 1: Orbes de resplandor tipo Aurora */
+	.aurora-mesh {
+		position: absolute;
+		inset: 0;
+		filter: blur(80px);
+		opacity: 0.75;
+		mix-blend-mode: screen;
+		pointer-events: none;
+	}
+
+	.aurora-orb {
+		position: absolute;
+		border-radius: 9999px;
+		will-change: transform;
+		transform-origin: center center;
+	}
+
+	.orb-cyan {
+		width: 48vw;
+		height: 48vw;
+		min-width: 320px;
+		min-height: 320px;
+		max-width: 620px;
+		max-height: 620px;
+		top: -10%;
+		left: 5%;
+		background: radial-gradient(circle, rgba(6, 182, 212, 0.28) 0%, rgba(6, 182, 212, 0.08) 45%, transparent 70%);
+		animation: drift-orb-1 18s ease-in-out infinite alternate;
+	}
+
+	.orb-blue {
+		width: 52vw;
+		height: 52vw;
+		min-width: 350px;
+		min-height: 350px;
+		max-width: 680px;
+		max-height: 680px;
+		top: 15%;
+		right: -8%;
+		background: radial-gradient(circle, rgba(59, 130, 246, 0.3) 0%, rgba(37, 99, 235, 0.09) 50%, transparent 70%);
+		animation: drift-orb-2 22s ease-in-out infinite alternate;
+	}
+
+	.orb-violet {
+		width: 44vw;
+		height: 44vw;
+		min-width: 280px;
+		min-height: 280px;
+		max-width: 540px;
+		max-height: 540px;
+		bottom: -15%;
+		left: 28%;
+		background: radial-gradient(circle, rgba(139, 92, 246, 0.24) 0%, rgba(99, 102, 241, 0.06) 50%, transparent 70%);
+		animation: drift-orb-3 16s ease-in-out infinite alternate;
+	}
+
+	@keyframes drift-orb-1 {
+		0% {
+			transform: translate3d(0, 0, 0) scale(1);
+		}
+		50% {
+			transform: translate3d(60px, 40px, 0) scale(1.12);
+		}
+		100% {
+			transform: translate3d(-30px, 70px, 0) scale(0.95);
+		}
+	}
+
+	@keyframes drift-orb-2 {
+		0% {
+			transform: translate3d(0, 0, 0) scale(1);
+		}
+		50% {
+			transform: translate3d(-50px, -30px, 0) scale(1.08);
+		}
+		100% {
+			transform: translate3d(-80px, 40px, 0) scale(0.92);
+		}
+	}
+
+	@keyframes drift-orb-3 {
+		0% {
+			transform: translate3d(0, 0, 0) scale(1);
+		}
+		50% {
+			transform: translate3d(40px, -45px, 0) scale(1.15);
+		}
+		100% {
+			transform: translate3d(-50px, -20px, 0) scale(0.9);
+		}
+	}
+
+	/* Capa 2: Cuadrícula tecnológica moderna */
+	.tech-grid {
+		background-image: 
+			linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+			linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+		background-size: 40px 40px;
+		-webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 48%, black 15%, transparent 75%);
+		mask-image: radial-gradient(ellipse 70% 65% at 50% 48%, black 15%, transparent 75%);
+		opacity: 0.85;
+	}
+
+	/* Capa 3: Haz de escaneo sutil */
+	.scan-beam {
+		top: -100px;
+		height: 80px;
+		background: linear-gradient(
+			180deg,
+			transparent 0%,
+			rgba(34, 211, 238, 0.03) 40%,
+			rgba(56, 189, 248, 0.12) 50%,
+			rgba(34, 211, 238, 0.03) 60%,
+			transparent 100%
+		);
+		animation: scan-cycle 10s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+		opacity: 0.6;
+	}
+
+	@keyframes scan-cycle {
+		0% {
+			transform: translateY(-80px);
+			opacity: 0;
+		}
+		8% {
+			opacity: 0.7;
+		}
+		50% {
+			transform: translateY(110vh);
+			opacity: 0.7;
+		}
+		55%, 100% {
+			transform: translateY(110vh);
+			opacity: 0;
+		}
+	}
+
+	/* Modo de movimiento reducido */
+	@media (prefers-reduced-motion: reduce) {
+		.aurora-orb,
+		.scan-beam {
+			animation: none !important;
+		}
+	}
+</style>
+
+<script>
+	// Script interactivo de alto rendimiento para la red de nodos
+	// Maneja ciclo de vida completo con Astro ViewTransitions
+	function initHeroNetwork() {
+		const canvas = document.getElementById("hero-network-canvas") as HTMLCanvasElement | null;
+		if (!canvas) return;
+
+		const parentSection = canvas.closest("section") || canvas.parentElement;
+		if (!parentSection) return;
+
+		const ctx = canvas.getContext("2d");
+		if (!ctx) return;
+
+		// Detección de preferencia de movimiento reducido
+		const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+		let animationFrameId: number | null = null;
+		let width = 0;
+		let height = 0;
+		let isVisible = true;
+		let lastTime = performance.now();
+
+		// Control del puntero del ratón
+		const mouse = {
+			x: -9999,
+			y: -9999,
+			active: false,
+			radius: 140,
+		};
+
+		// Estructura de nodos
+		interface Node {
+			x: number;
+			y: number;
+			vx: number;
+			vy: number;
+			radius: number;
+			baseRadius: number;
+			colorType: "cyan" | "blue" | "violet" | "white";
+			alpha: number;
+			pulse: number;
+			pulseSpeed: number;
+			neighbors: number[];
+		}
+
+		// Estructura de paquetes de datos de alta velocidad
+		interface DataPacket {
+			from: number;
+			to: number;
+			progress: number;
+			speed: number;
+			color: string;
+			size: number;
+		}
+
+		let nodes: Node[] = [];
+		let packets: DataPacket[] = [];
+
+		// Paleta de colores de nodos
+		const colorPalette = {
+			cyan: { r: 34, g: 211, b: 238 },
+			blue: { r: 96, g: 165, b: 250 },
+			violet: { r: 167, g: 139, b: 250 },
+			white: { r: 248, g: 250, b: 252 },
+		};
+
+		// Configuración de densidad responsive
+		function resizeCanvas() {
+			if (!canvas || !parentSection || !ctx) return;
+			const rect = parentSection.getBoundingClientRect();
+			width = rect.width;
+			height = rect.height;
+
+			// Limitar DPR a 2 para garantizar fluidez en pantallas Retina/4K sin sobrecarga de GPU
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			canvas.width = Math.floor(width * dpr);
+			canvas.height = Math.floor(height * dpr);
+			canvas.style.width = `${width}px`;
+			canvas.style.height = `${height}px`;
+
+			ctx.setTransform(1, 0, 0, 1, 0, 0);
+			ctx.scale(dpr, dpr);
+
+			// Calcular número óptimo de partículas según área disponible
+			const area = width * height;
+			const targetCount = Math.max(16, Math.min(68, Math.floor(area / 22000)));
+
+			initNodes(targetCount);
+		}
+
+		function initNodes(count: number) {
+			nodes = [];
+			packets = [];
+
+			const colorTypes: ("cyan" | "blue" | "violet" | "white")[] = [
+				"cyan", "cyan", "blue", "blue", "violet", "white"
+			];
+
+			for (let i = 0; i < count; i++) {
+				const colorType = colorTypes[Math.floor(Math.random() * colorTypes.length)];
+				const baseRadius = colorType === "white" ? 1.2 : Math.random() * 1.2 + 1.2;
+
+				nodes.push({
+					x: Math.random() * width,
+					y: Math.random() * height,
+					// Velocidades muy suaves y orgánicas
+					vx: (Math.random() - 0.5) * 0.45,
+					vy: (Math.random() - 0.5) * 0.45,
+					radius: baseRadius,
+					baseRadius: baseRadius,
+					colorType: colorType,
+					alpha: Math.random() * 0.4 + 0.4,
+					pulse: Math.random() * Math.PI * 2,
+					pulseSpeed: Math.random() * 0.03 + 0.015,
+					neighbors: [],
+				});
+			}
+		}
+
+		// Distancia máxima de conexión según ancho de pantalla
+		function getMaxConnectionDist(): number {
+			return width < 768 ? 85 : 125;
+		}
+
+		// Generación de paquetes de datos de alta velocidad
+		function spawnPacket() {
+			if (nodes.length < 2) return;
+			// Máximo de paquetes concurrentes adaptado
+			const maxPackets = width < 768 ? 4 : 8;
+			if (packets.length >= maxPackets) return;
+
+			// Buscar un nodo con conexiones activas
+			const validNodes: { from: number; to: number }[] = [];
+			for (let i = 0; i < nodes.length; i++) {
+				if (nodes[i].neighbors.length > 0) {
+					for (const neighborIdx of nodes[i].neighbors) {
+						validNodes.push({ from: i, to: neighborIdx });
+					}
+				}
+			}
+
+			if (validNodes.length === 0) return;
+
+			const choice = validNodes[Math.floor(Math.random() * validNodes.length)];
+			const isFastCyan = Math.random() > 0.3;
+
+			packets.push({
+				from: choice.from,
+				to: choice.to,
+				progress: 0,
+				// Velocidad de transmisión rápida (efecto fibra óptica)
+				speed: Math.random() * 0.018 + 0.012,
+				color: isFastCyan ? "#38bdf8" : "#ffffff",
+				size: Math.random() * 0.8 + 1.6,
+			});
+		}
+
+		// Bucle de renderizado principal
+		function render(timestamp: number) {
+			if (!ctx || !isVisible) return;
+
+			const dt = Math.min((timestamp - lastTime) / 1000, 0.1);
+			lastTime = timestamp;
+			const dtFactor = dt * 60; // Normalizado a 60fps
+
+			ctx.clearRect(0, 0, width, height);
+
+			const maxDist = getMaxConnectionDist();
+			const maxDistSq = maxDist * maxDist;
+
+			// 1. Actualizar posiciones de nodos y pulsaciones
+			for (let i = 0; i < nodes.length; i++) {
+				const node = nodes[i];
+				node.neighbors = [];
+
+				if (!prefersReducedMotion) {
+					node.x += node.vx * dtFactor;
+					node.y += node.vy * dtFactor;
+
+					// Rebobinado suave en bordes
+					if (node.x < -20) node.x = width + 20;
+					else if (node.x > width + 20) node.x = -20;
+					if (node.y < -20) node.y = height + 20;
+					else if (node.y > height + 20) node.y = -20;
+
+					// Efecto de pulso suave
+					node.pulse += node.pulseSpeed * dtFactor;
+					node.radius = node.baseRadius + Math.sin(node.pulse) * 0.4;
+
+					// Interacción suave con el cursor
+					if (mouse.active) {
+						const dx = node.x - mouse.x;
+						const dy = node.y - mouse.y;
+						const dist = Math.sqrt(dx * dx + dy * dy);
+
+						if (dist < mouse.radius && dist > 0) {
+							const force = (1 - dist / mouse.radius) * 0.8;
+							node.x += (dx / dist) * force * dtFactor;
+							node.y += (dy / dist) * force * dtFactor;
+						}
+					}
+				}
+			}
+
+			// 2. Trazar líneas de conexión entre nodos cercanos
+			for (let i = 0; i < nodes.length; i++) {
+				const n1 = nodes[i];
+				for (let j = i + 1; j < nodes.length; j++) {
+					const n2 = nodes[j];
+					const dx = n1.x - n2.x;
+					const dy = n1.y - n2.y;
+					const distSq = dx * dx + dy * dy;
+
+					if (distSq < maxDistSq) {
+						n1.neighbors.push(j);
+						n2.neighbors.push(i);
+
+						const dist = Math.sqrt(distSq);
+						const alpha = (1 - dist / maxDist) * 0.22;
+
+						// Gradiente sutil entre los colores de ambos nodos
+						const c1 = colorPalette[n1.colorType];
+						const c2 = colorPalette[n2.colorType];
+
+						const grad = ctx.createLinearGradient(n1.x, n1.y, n2.x, n2.y);
+						grad.addColorStop(0, `rgba(${c1.r}, ${c1.g}, ${c1.b}, ${alpha * n1.alpha})`);
+						grad.addColorStop(1, `rgba(${c2.r}, ${c2.g}, ${c2.b}, ${alpha * n2.alpha})`);
+
+						ctx.beginPath();
+						ctx.moveTo(n1.x, n1.y);
+						ctx.lineTo(n2.x, n2.y);
+						ctx.strokeStyle = grad;
+						ctx.lineWidth = 1;
+						ctx.stroke();
+					}
+				}
+			}
+
+			// 3. Resplandor e interconexión interactiva con el cursor
+			if (mouse.active && !prefersReducedMotion) {
+				// Resplandor difuso del cursor
+				const cursorGlow = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, mouse.radius);
+				cursorGlow.addColorStop(0, "rgba(56, 189, 248, 0.16)");
+				cursorGlow.addColorStop(0.5, "rgba(59, 130, 246, 0.06)");
+				cursorGlow.addColorStop(1, "rgba(56, 189, 248, 0)");
+
+				ctx.fillStyle = cursorGlow;
+				ctx.beginPath();
+				ctx.arc(mouse.x, mouse.y, mouse.radius, 0, Math.PI * 2);
+				ctx.fill();
+
+				// Conexiones del cursor a los nodos más cercanos
+				for (let i = 0; i < nodes.length; i++) {
+					const node = nodes[i];
+					const dx = node.x - mouse.x;
+					const dy = node.y - mouse.y;
+					const dist = Math.sqrt(dx * dx + dy * dy);
+
+					if (dist < mouse.radius) {
+						const alpha = (1 - dist / mouse.radius) * 0.35;
+						ctx.beginPath();
+						ctx.moveTo(mouse.x, mouse.y);
+						ctx.lineTo(node.x, node.y);
+						ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+						ctx.lineWidth = 1.2;
+						ctx.stroke();
+					}
+				}
+			}
+
+			// 4. Paquetes de datos ultra-rápidos
+			if (!prefersReducedMotion) {
+				// Intentar generar nuevos paquetes ocasionalmente
+				if (Math.random() < 0.08) {
+					spawnPacket();
+				}
+
+				for (let p = packets.length - 1; p >= 0; p--) {
+					const pkt = packets[p];
+					pkt.progress += pkt.speed * dtFactor;
+
+					if (pkt.progress >= 1 || !nodes[pkt.from] || !nodes[pkt.to]) {
+						packets.splice(p, 1);
+						continue;
+					}
+
+					const fromNode = nodes[pkt.from];
+					const toNode = nodes[pkt.to];
+
+					const curX = fromNode.x + (toNode.x - fromNode.x) * pkt.progress;
+					const curY = fromNode.y + (toNode.y - fromNode.y) * pkt.progress;
+
+					// Estela de haz
+					const trailProgress = Math.max(0, pkt.progress - 0.16);
+					const trailX = fromNode.x + (toNode.x - fromNode.x) * trailProgress;
+					const trailY = fromNode.y + (toNode.y - fromNode.y) * trailProgress;
+
+					const trailGrad = ctx.createLinearGradient(trailX, trailY, curX, curY);
+					trailGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
+					trailGrad.addColorStop(1, pkt.color);
+
+					ctx.beginPath();
+					ctx.moveTo(trailX, trailY);
+					ctx.lineTo(curX, curY);
+					ctx.strokeStyle = trailGrad;
+					ctx.lineWidth = pkt.size;
+					ctx.lineCap = "round";
+					ctx.stroke();
+
+					// Cabeza brillante del paquete
+					ctx.beginPath();
+					ctx.arc(curX, curY, pkt.size * 0.85, 0, Math.PI * 2);
+					ctx.fillStyle = pkt.color;
+					ctx.shadowColor = pkt.color;
+					ctx.shadowBlur = 6;
+					ctx.fill();
+					ctx.shadowBlur = 0; // Restaurar
+				}
+			}
+
+			// 5. Dibujar nodos
+			for (let i = 0; i < nodes.length; i++) {
+				const node = nodes[i];
+				const c = colorPalette[node.colorType];
+
+				ctx.beginPath();
+				ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+				ctx.fillStyle = `rgba(${c.r}, ${c.g}, ${c.b}, ${node.alpha})`;
+				ctx.fill();
+
+				// Halo sutil en nodos cian o blancos
+				if (node.colorType === "cyan" || node.colorType === "white") {
+					ctx.beginPath();
+					ctx.arc(node.x, node.y, node.radius * 2.2, 0, Math.PI * 2);
+					ctx.fillStyle = `rgba(${c.r}, ${c.g}, ${c.b}, ${node.alpha * 0.18})`;
+					ctx.fill();
+				}
+			}
+
+			// Solicitar siguiente cuadro solo si la pestaña y elemento están visibles
+			if (!prefersReducedMotion && isVisible) {
+				animationFrameId = requestAnimationFrame(render);
+			}
+		}
+
+		// Manejadores de interacción de puntero en la sección hero
+		function onPointerMove(e: PointerEvent) {
+			if (!parentSection) return;
+			const rect = parentSection.getBoundingClientRect();
+			mouse.x = e.clientX - rect.left;
+			mouse.y = e.clientY - rect.top;
+			mouse.active = true;
+		}
+
+		function onPointerLeave() {
+			mouse.active = false;
+			mouse.x = -9999;
+			mouse.y = -9999;
+		}
+
+		parentSection.addEventListener("pointermove", onPointerMove, { passive: true });
+		parentSection.addEventListener("pointerleave", onPointerLeave, { passive: true });
+
+		// IntersectionObserver para pausar el bucle cuando el hero no está en pantalla
+		const intersectionObserver = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					isVisible = entry.isIntersecting;
+					if (isVisible && !animationFrameId && !prefersReducedMotion) {
+						lastTime = performance.now();
+						animationFrameId = requestAnimationFrame(render);
+					} else if (!isVisible && animationFrameId) {
+						cancelAnimationFrame(animationFrameId);
+						animationFrameId = null;
+					}
+				}
+			},
+			{ threshold: 0.05 }
+		);
+		intersectionObserver.observe(parentSection);
+
+		// ResizeObserver para adaptación fluida a cambios de viewport
+		const resizeObserver = new ResizeObserver(() => {
+			resizeCanvas();
+			if (prefersReducedMotion) {
+				render(performance.now());
+			}
+		});
+		resizeObserver.observe(parentSection);
+
+		// Inicialización inicial
+		resizeCanvas();
+		if (prefersReducedMotion) {
+			render(performance.now());
+		} else {
+			lastTime = performance.now();
+			animationFrameId = requestAnimationFrame(render);
+		}
+
+		// Retornar función de limpieza para ViewTransitions
+		return function cleanup() {
+			if (animationFrameId) {
+				cancelAnimationFrame(animationFrameId);
+				animationFrameId = null;
+			}
+			if (parentSection) {
+				parentSection.removeEventListener("pointermove", onPointerMove);
+				parentSection.removeEventListener("pointerleave", onPointerLeave);
+				intersectionObserver.unobserve(parentSection);
+			}
+			intersectionObserver.disconnect();
+			resizeObserver.disconnect();
+		};
+	}
+
+	// Gestión de ciclo de vida con Astro ViewTransitions
+	let cleanupHeroNetwork: (() => void) | null = null;
+
+	function setup() {
+		if (cleanupHeroNetwork) {
+			cleanupHeroNetwork();
+			cleanupHeroNetwork = null;
+		}
+		cleanupHeroNetwork = initHeroNetwork() || null;
+	}
+
+	// astro:page-load se dispara tanto en la carga inicial como tras cada navegación ViewTransitions
+	document.addEventListener("astro:page-load", setup);
+
+	document.addEventListener("astro:before-swap", () => {
+		if (cleanupHeroNetwork) {
+			cleanupHeroNetwork();
+			cleanupHeroNetwork = null;
+		}
+	});
+
+	// Respaldo de seguridad en caso de carga estática sin ViewTransitions inmediato
+	if (document.readyState === "complete" || document.readyState === "interactive") {
+		setTimeout(() => {
+			if (!cleanupHeroNetwork) {
+				setup();
+			}
+		}, 10);
+	}
+</script>

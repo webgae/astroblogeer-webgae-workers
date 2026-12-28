@@ -1,0 +1,59 @@
+---
+// src/pages/page/[slug].astro
+import Layout from "../../layouts/Layout.astro";
+import { slugify } from "../../utils";
+
+export const prerender = true;
+
+// 1. getStaticPaths() obtiene todas las páginas de Blogger y le dice a Astro qué rutas generar
+export async function getStaticPaths() {
+    const API_KEY = import.meta.env.BLOGGER_API_KEY;
+    const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID;
+    const PAGES_URL = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/pages?key=${API_KEY}&status=live`;
+
+    const response = await fetch(PAGES_URL);
+    const data = await response.json();
+    const pages = data.items || [];
+
+    return pages.map((page: any) => ({
+        params: { slug: slugify(page.title) },
+        props: { page },
+    }));
+}
+
+interface Props {
+    page: {
+        title: string;
+        content?: string;
+    };
+}
+
+// 2. Obtenemos la página específica para esta ruta
+const { page } = Astro.props as Props;
+const { title, content } = page || {};
+
+// Generar una descripción a partir del contenido para el SEO
+const description =
+    content && typeof content === "string"
+        ? content.replace(/<[^>]*>?/gm, "").substring(0, 160) + "..."
+        : "";
+---
+
+<Layout title={title || "Página"} description={description}>
+    <div class="max-w-3xl mx-auto py-12 px-6">
+        <h1
+            class="text-center mb-8 text-4xl font-bold text-[rgb(var(--black))]"
+        >
+            {title || "Página"}
+        </h1>
+        <div class="prose-custom max-w-none">
+            {
+                content && typeof content === "string" ? (
+                    <div set:html={content} />
+                ) : (
+                    <p>Contenido no disponible</p>
+                )
+            }
+        </div>
+    </div>
+</Layout>

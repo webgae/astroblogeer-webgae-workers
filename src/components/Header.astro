@@ -1,0 +1,475 @@
+---
+import { SITE_TITLE } from "../consts";
+import HeaderLink from "./HeaderLink.astro";
+
+const navLinks = [
+	{ href: "/", text: "Inicio" },
+	{ href: "/blog", text: "Blog" },
+	{ href: "/about", text: "Sobre mí" },
+	{ href: "/servicios", text: "Servicios", dropdown: true },
+];
+
+const serviceLinks = [
+	{ href: "/servicios", text: "Servicios" },
+	{ href: "/diseno-ux-ui", text: "Diseño y Desarrollo Web" },
+	{ href: "/react-frontend", text: "Desarrollo Frontend con React" },
+	{ href: "/seo-marketing", text: "SEO y Marketing Digital" },
+	{ href: "/woocommerce", text: "Tienda Online con WooCommerce" },
+	{ href: "/wordpress", text: "Sitios Web con WordPress" },
+	{ href: "/precios", text: "Precios" },
+];
+
+const { pathname } = Astro.url;
+const isHomePage = pathname === "/";
+---
+
+<header
+	id="main-header"
+	class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 group"
+	data-is-home={isHomePage}
+>
+	<!-- Fondo dinámico -->
+	<div
+		class="absolute inset-0 transition-all duration-300 -z-10 group-data-[scrolled=true]:bg-white/90 dark:group-data-[scrolled=true]:bg-gray-900/90 group-data-[scrolled=true]:backdrop-blur-md group-data-[scrolled=true]:shadow-md"
+	>
+	</div>
+
+	<nav
+		class="max-w-content mx-auto flex items-center justify-between h-20 px-4 relative z-10"
+	>
+		<a
+			href="/"
+			class="flex items-center gap-2 text-2xl font-bold transition-colors text-gray-900 dark:text-white group-data-[is-home=true]:text-white group-data-[is-home=true]:group-data-[scrolled=true]:text-gray-900 dark:group-data-[is-home=true]:group-data-[scrolled=true]:text-white hover:text-accent"
+		>
+			<svg
+				class="w-8 h-8 text-accent group-data-[is-home=true]:text-white group-data-[is-home=true]:group-data-[scrolled=true]:text-accent dark:group-data-[is-home=true]:group-data-[scrolled=true]:text-white"
+				viewBox="0 0 24 24"
+				fill="none"
+				xmlns="http://www.w3.org/2000/svg"
+			>
+				<path
+					d="M12 2L2 7L12 12L22 7L12 2Z"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"></path>
+				<path
+					d="M2 17L12 22L22 17"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"></path>
+				<path
+					d="M2 12L12 17L22 12"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"></path>
+			</svg>
+			<span class="md:hidden">WG</span>
+			<span class="hidden md:inline">Webgae</span>
+		</a>
+
+		<!-- Navegación de escritorio -->
+		<div class="hidden md:flex items-center gap-6">
+			{
+				navLinks.map((link) => {
+					if (link.dropdown) {
+						return (
+							<div class="relative">
+								<button
+									id={`dropdown-toggle-${link.text.toLowerCase().replace(/\s+/g, "-")}`}
+									class="font-medium transition-colors text-gray-700 dark:text-gray-300 group-data-[is-home=true]:text-gray-200 group-data-[is-home=true]:group-data-[scrolled=true]:text-gray-700 dark:group-data-[is-home=true]:group-data-[scrolled=true]:text-gray-300 hover:text-accent group-data-[is-home=true]:hover:text-white group-data-[is-home=true]:group-data-[scrolled=true]:hover:text-accent flex items-center gap-1"
+								>
+									{link.text}
+									<svg
+										class="w-4 h-4 transition-transform duration-200"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+									>
+										<path
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											stroke-width="2"
+											d="M19 9l-7 7-7-7"
+										/>
+									</svg>
+								</button>
+								<div
+									id={`dropdown-menu-${link.text.toLowerCase().replace(/\s+/g, "-")}`}
+									class="hidden absolute top-full left-0 bg-white dark:bg-gray-900 shadow-lg rounded-md mt-2 z-50 min-w-56 py-2"
+								>
+									{serviceLinks.map((service) => (
+										<a
+											href={service.href}
+											class="block px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+										>
+											{service.text}
+										</a>
+									))}
+								</div>
+							</div>
+						);
+					} else {
+						return (
+							<HeaderLink
+								href={link.href}
+								class="font-medium transition-colors text-gray-700 dark:text-gray-300 group-data-[is-home=true]:text-gray-200 group-data-[is-home=true]:group-data-[scrolled=true]:text-gray-700 dark:group-data-[is-home=true]:group-data-[scrolled=true]:text-gray-300 hover:text-accent group-data-[is-home=true]:hover:text-white group-data-[is-home=true]:group-data-[scrolled=true]:hover:text-accent"
+							>
+								{link.text}
+							</HeaderLink>
+						);
+					}
+				})
+			}
+		</div>
+
+		<!-- Controles del Header: Contacto, Toggle de Tema y Menú Móvil -->
+		<div class="flex items-center gap-4">
+			<!-- Botón de Contacto (siempre visible) -->
+			<a
+				href="/contact"
+				class="inline-flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg font-semibold text-sm transition-all duration-200 hover:bg-accent-dark hover:shadow-lg group-data-[is-home=true]:bg-white group-data-[is-home=true]:text-accent group-data-[is-home=true]:group-data-[scrolled=true]:bg-accent group-data-[is-home=true]:group-data-[scrolled=true]:text-white group-data-[is-home=true]:hover:bg-gray-100 group-data-[is-home=true]:group-data-[scrolled=true]:hover:bg-accent-dark"
+			>
+				<svg
+					class="w-4 h-4"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<path
+						d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+					></path>
+					<polyline points="22,6 12,13 2,6"></polyline>
+				</svg>
+				<span>Contacto</span>
+			</a>
+
+			<!-- Toggle de Tema -->
+			<button
+				id="theme-toggle-button"
+				class="relative w-8 h-8 flex items-center justify-center rounded-full transition-colors text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 group-data-[is-home=true]:text-white group-data-[is-home=true]:hover:bg-white/20 group-data-[is-home=true]:group-data-[scrolled=true]:text-gray-700 dark:group-data-[is-home=true]:group-data-[scrolled=true]:text-gray-300 group-data-[is-home=true]:group-data-[scrolled=true]:hover:bg-gray-200 dark:group-data-[is-home=true]:group-data-[scrolled=true]:hover:bg-gray-700"
+				aria-label="Toggle theme"
+			>
+				<span class="sr-only">Toggle theme</span>
+				<svg
+					id="theme-icon-light"
+					class="w-5 h-5"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<circle cx="12" cy="12" r="5"></circle>
+					<line x1="12" y1="1" x2="12" y2="3"></line>
+					<line x1="12" y1="21" x2="12" y2="23"></line>
+					<line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+					<line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+					<line x1="1" y1="12" x2="3" y2="12"></line>
+					<line x1="21" y1="12" x2="23" y2="12"></line>
+					<line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+					<line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+				</svg>
+				<svg
+					id="theme-icon-dark"
+					class="w-5 h-5"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
+					></path>
+				</svg>
+			</button>
+
+			<!-- Botón de Menú Móvil -->
+			<button
+				id="mobile-menu-toggle"
+				class="md:hidden w-8 h-8 flex items-center justify-center transition-colors text-gray-700 dark:text-gray-300 group-data-[is-home=true]:text-white group-data-[is-home=true]:group-data-[scrolled=true]:text-gray-700 dark:group-data-[is-home=true]:group-data-[scrolled=true]:text-gray-300"
+				aria-label="Toggle menu"
+			>
+				<span class="sr-only">Toggle menu</span>
+				<svg
+					id="menu-icon-open"
+					class="w-6 h-6"
+					xmlns="http://www.w3.org/2000/svg"
+					fill="none"
+					viewBox="0 0 24 24"
+					stroke="currentColor"
+					stroke-width="2"
+				>
+					<line x1="3" y1="12" x2="21" y2="12"></line>
+					<line x1="3" y1="6" x2="21" y2="6"></line>
+					<line x1="3" y1="18" x2="21" y2="18"></line>
+				</svg>
+				<svg
+					id="menu-icon-close"
+					class="w-6 h-6 hidden"
+					xmlns="http://www.w3.org/2000/svg"
+					fill="none"
+					viewBox="0 0 24 24"
+					stroke="currentColor"
+					stroke-width="2"
+				>
+					<line x1="18" y1="6" x2="6" y2="18"></line>
+					<line x1="6" y1="6" x2="18" y2="18"></line>
+				</svg>
+			</button>
+		</div>
+	</nav>
+
+	<!-- Overlay de Navegación Móvil -->
+	<div
+		id="mobile-menu-overlay"
+		class="hidden fixed inset-0 bg-white dark:bg-gray-900 z-40 md:hidden overflow-y-auto"
+	>
+		<!-- Botón de cerrar en la esquina superior derecha -->
+		<button
+			id="mobile-menu-close"
+			class="absolute top-8 right-8 w-8 h-8 flex items-center justify-center text-gray-900 dark:text-white hover:text-accent transition-colors"
+			aria-label="Cerrar menú"
+		>
+			<span class="sr-only">Cerrar menú</span>
+			<svg
+				class="w-6 h-6"
+				xmlns="http://www.w3.org/2000/svg"
+				fill="none"
+				viewBox="0 0 24 24"
+				stroke="currentColor"
+				stroke-width="2"
+			>
+				<line x1="18" y1="6" x2="6" y2="18"></line>
+				<line x1="6" y1="6" x2="18" y2="18"></line>
+			</svg>
+		</button>
+		<div
+			class="flex flex-col items-center justify-start gap-8 py-8 px-8 pt-20"
+		>
+			{
+				navLinks.map((link) => (
+					<a
+						href={link.href}
+						class="mobile-menu-link text-3xl font-bold text-gray-900 dark:text-white hover:text-accent dark:hover:text-accent transition-colors"
+					>
+						{link.text}
+					</a>
+				))
+			}
+			<!-- Enlaces de Servicios para móvil -->
+			{
+				serviceLinks.map((service) => (
+					<a
+						href={service.href}
+						class="mobile-menu-link text-xl font-medium text-gray-800 dark:text-gray-200 hover:text-accent dark:hover:text-accent transition-colors"
+					>
+						{service.text}
+					</a>
+				))
+			}
+			<!-- Botón de Contacto en menú móvil -->
+			<a
+				href="/contact"
+				class="mobile-menu-link inline-flex items-center gap-2 px-6 py-3 bg-accent text-white rounded-lg font-semibold text-lg transition-all duration-200 hover:bg-accent-dark hover:shadow-lg mt-4"
+			>
+				<svg
+					class="w-5 h-5"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<path
+						d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+					></path>
+					<polyline points="22,6 12,13 2,6"></polyline>
+				</svg>
+				<span>Contacto</span>
+			</a>
+		</div>
+	</div>
+</header>
+
+<script is:inline>
+	function initHeader() {
+		const header = document.getElementById("main-header");
+		const themeToggleButton = document.getElementById(
+			"theme-toggle-button",
+		);
+		const themeIconLight = document.getElementById("theme-icon-light");
+		const themeIconDark = document.getElementById("theme-icon-dark");
+		const mobileMenuToggle = document.getElementById("mobile-menu-toggle");
+		const mobileMenuOverlay = document.getElementById(
+			"mobile-menu-overlay",
+		);
+		const menuIconOpen = document.getElementById("menu-icon-open");
+		const menuIconClose = document.getElementById("menu-icon-close");
+
+		// Verificar si estamos en la home usando el atributo data
+		const isHomePage = header?.getAttribute("data-is-home") === "true";
+
+		if (isHomePage) {
+			document.body.classList.add("is-home");
+		} else {
+			document.body.classList.remove("is-home");
+		}
+
+		// --- Lógica del Tema ---
+		const applyTheme = (theme) => {
+			if (theme === "dark") {
+				document.documentElement.classList.add("dark");
+				if (themeIconLight) themeIconLight.style.display = "none";
+				if (themeIconDark) themeIconDark.style.display = "block";
+			} else {
+				document.documentElement.classList.remove("dark");
+				if (themeIconLight) themeIconLight.style.display = "block";
+				if (themeIconDark) themeIconDark.style.display = "none";
+			}
+		};
+
+		// Inicializar tema
+		const currentTheme =
+			localStorage.getItem("theme") ||
+			(window.matchMedia("(prefers-color-scheme: dark)").matches
+				? "dark"
+				: "light");
+		applyTheme(currentTheme);
+
+		if (themeToggleButton) {
+			themeToggleButton.onclick = () => {
+				const newTheme = document.documentElement.classList.contains(
+					"dark",
+				)
+					? "light"
+					: "dark";
+				localStorage.setItem("theme", newTheme);
+				applyTheme(newTheme);
+			};
+		}
+
+		// --- Lógica del Menú Móvil ---
+		if (mobileMenuToggle && mobileMenuOverlay) {
+			mobileMenuToggle.onclick = () => {
+				const isHidden = mobileMenuOverlay.classList.contains("hidden");
+
+				if (isHidden) {
+					// Abrir menú
+					mobileMenuOverlay.classList.remove("hidden");
+					document.body.style.overflow = "hidden";
+					menuIconOpen.classList.add("hidden");
+					menuIconClose.classList.remove("hidden");
+				} else {
+					// Cerrar menú
+					mobileMenuOverlay.classList.add("hidden");
+					document.body.style.overflow = "";
+					menuIconOpen.classList.remove("hidden");
+					menuIconClose.classList.add("hidden");
+				}
+			};
+		}
+
+		// --- Lógica del Botón de Cerrar Menú Móvil ---
+		const mobileMenuClose = document.getElementById("mobile-menu-close");
+		if (mobileMenuClose && mobileMenuOverlay) {
+			mobileMenuClose.onclick = () => {
+				// Cerrar menú
+				mobileMenuOverlay.classList.add("hidden");
+				document.body.style.overflow = "";
+				if (menuIconOpen) menuIconOpen.classList.remove("hidden");
+				if (menuIconClose) menuIconClose.classList.add("hidden");
+			};
+		}
+
+		// --- Lógica del Dropdown ---
+		const dropdownToggle = document.getElementById(
+			"dropdown-toggle-servicios",
+		);
+		const dropdownMenu = document.getElementById("dropdown-menu-servicios");
+		const dropdownArrow = dropdownToggle?.querySelector("svg");
+
+		if (dropdownToggle && dropdownMenu) {
+			dropdownToggle.onclick = (e) => {
+				e.stopPropagation();
+				const isHidden = dropdownMenu.classList.contains("hidden");
+
+				if (isHidden) {
+					dropdownMenu.classList.remove("hidden");
+					if (dropdownArrow)
+						dropdownArrow.classList.add("rotate-180");
+				} else {
+					dropdownMenu.classList.add("hidden");
+					if (dropdownArrow)
+						dropdownArrow.classList.remove("rotate-180");
+				}
+
+				// Cerrar otros dropdowns si los hay, pero por ahora solo uno
+			};
+
+			// Cerrar dropdown al hacer clic fuera
+			document.addEventListener("click", (e) => {
+				if (
+					!dropdownToggle.contains(e.target) &&
+					!dropdownMenu.contains(e.target)
+				) {
+					dropdownMenu.classList.add("hidden");
+					if (dropdownArrow)
+						dropdownArrow.classList.remove("rotate-180");
+				}
+			});
+		}
+
+		// Cerrar el menú móvil cuando se hace clic en un enlace
+		const mobileMenuLinks = document.querySelectorAll(".mobile-menu-link");
+		mobileMenuLinks.forEach((link) => {
+			link.addEventListener("click", () => {
+				if (mobileMenuOverlay) {
+					mobileMenuOverlay.classList.add("hidden");
+					document.body.style.overflow = "";
+					if (menuIconOpen) menuIconOpen.classList.remove("hidden");
+					if (menuIconClose) menuIconClose.classList.add("hidden");
+				}
+			});
+		});
+
+		// --- Lógica de Estilo y Ocultar Header al Hacer Scroll ---
+		let lastScrollY = window.scrollY;
+
+		const handleScroll = () => {
+			const scrollY = window.scrollY;
+
+			if (header) {
+				if (scrollY > 50) {
+					header.setAttribute("data-scrolled", "true");
+				} else {
+					header.setAttribute("data-scrolled", "false");
+				}
+
+				// Ocultar al hacer scroll hacia abajo
+				if (scrollY > lastScrollY && scrollY > 200) {
+					header.classList.add("-translate-y-full");
+				} else {
+					header.classList.remove("-translate-y-full");
+				}
+			}
+
+			lastScrollY = scrollY <= 0 ? 0 : scrollY;
+		};
+
+		window.removeEventListener("scroll", handleScroll);
+		window.addEventListener("scroll", handleScroll, { passive: true });
+		handleScroll();
+	}
+
+	initHeader();
+	document.addEventListener("astro:after-swap", initHeader);
+</script>
