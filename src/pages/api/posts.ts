@@ -28,11 +28,11 @@ export const GET: APIRoute = async ({ request }) => {
 
 	let bloggerUrl: string;
 	if (query) {
-		bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(BLOG_ID)}/posts/search?q=${encodeURIComponent(query)}&key=${encodeURIComponent(API_KEY)}&fetchBodies=true&maxResults=20&status=PUBLISHED`;
+		bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(BLOG_ID)}/posts/search?q=${encodeURIComponent(query)}&key=${encodeURIComponent(API_KEY)}&fetchBodies=true`;
 	} else if (label) {
-		bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(BLOG_ID)}/posts?labels=${encodeURIComponent(label)}&key=${encodeURIComponent(API_KEY)}&fetchBodies=true&maxResults=20&status=PUBLISHED`;
+		bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(BLOG_ID)}/posts?labels=${encodeURIComponent(label)}&key=${encodeURIComponent(API_KEY)}&fetchBodies=true&maxResults=20&status=live`;
 	} else {
-		bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(BLOG_ID)}/posts?key=${encodeURIComponent(API_KEY)}&fetchBodies=true&maxResults=3&status=PUBLISHED`;
+		bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(BLOG_ID)}/posts?key=${encodeURIComponent(API_KEY)}&fetchBodies=true&maxResults=3&status=live`;
 		if (nextPageToken) {
 			bloggerUrl += `&pageToken=${encodeURIComponent(nextPageToken)}`;
 		}

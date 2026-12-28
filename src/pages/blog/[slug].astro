@@ -39,7 +39,7 @@ if (!API_KEY || !BLOG_ID) {
 
 let allPosts: Post[] = [];
 try {
-  const bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(BLOG_ID)}/posts?key=${encodeURIComponent(API_KEY)}&fetchBodies=true&maxResults=500&status=PUBLISHED`;
+  const bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(BLOG_ID)}/posts?key=${encodeURIComponent(API_KEY)}&fetchBodies=true&maxResults=500&status=live`;
   const response = await fetch(bloggerUrl, {
     headers: getBloggerFetchHeaders(Astro.url),
   });
