@@ -2,7 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import ArticleCard from "../../components/ArticleCard.astro";
 import { SITE_TITLE } from "../../consts";
-import { getServerSecret } from "../../server-env";
+import { getBloggerFetchHeaders, getServerSecret } from "../../server-env";
 
 export const prerender = false;
 
@@ -15,7 +15,8 @@ interface Post {
 	labels?: string[];
 }
 
-const pageParam = Astro.params.page;
+const pageParam =
+	Astro.params.page || Astro.url.searchParams.get("page") || undefined;
 let currentPage = 1;
 if (pageParam) {
 	if (!/^\d+$/.test(pageParam) || Number(pageParam) < 1) {
@@ -29,16 +30,43 @@ const API_KEY = await getServerSecret("BLOGGER_API_KEY");
 const BLOG_ID = await getServerSecret("BLOGGER_BLOG_ID");
 
 let allPosts: Post[] = [];
-if (API_KEY && BLOG_ID) {
+let blogError: string | null = null;
+
+if (!API_KEY || !BLOG_ID) {
+	const missing = [
+		!API_KEY ? "BLOGGER_API_KEY" : null,
+		!BLOG_ID ? "BLOGGER_BLOG_ID" : null,
+	].filter(Boolean);
+	blogError = `Faltan variables de entorno de Blogger en el Worker (${missing.join(", ")}).`;
+	console.error("Blogger credentials missing at runtime:", missing.join(", "));
+} else {
 	try {
-		const bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=true&maxResults=500&status=PUBLISHED`;
-		const response = await fetch(bloggerUrl);
+		const bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(BLOG_ID)}/posts?key=${encodeURIComponent(API_KEY)}&fetchBodies=true&maxResults=500&status=PUBLISHED`;
+		const response = await fetch(bloggerUrl, {
+			headers: getBloggerFetchHeaders(Astro.url),
+		});
 		if (response.ok) {
 			const data = await response.json();
 			allPosts = data.items || [];
+		} else {
+			let apiMessage = response.statusText || "Error desconocido";
+			try {
+				const errJson = await response.json();
+				apiMessage = errJson?.error?.message || apiMessage;
+			} catch {
+				// Ignore non-JSON error body
+			}
+			blogError = `No se pudieron cargar los artículos desde Blogger (HTTP ${response.status}: ${apiMessage}).`;
+			console.error(
+				"Blogger API error on blog index:",
+				response.status,
+				apiMessage,
+			);
 		}
 	} catch (error) {
-		console.warn("Could not fetch Blogger posts for blog index:", error);
+		const msg = error instanceof Error ? error.message : String(error);
+		blogError = `Error de conexión con la API de Blogger (${msg}).`;
+		console.error("Could not fetch Blogger posts for blog index:", error);
 	}
 }
 
@@ -100,24 +128,57 @@ const pageDescription =
 					/>
 				</div>
 
+				{
+					blogError && (
+						<div
+							role="alert"
+							class="mb-8 w-full text-center p-6 text-amber-900 bg-amber-50 rounded-xl border border-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-800"
+						>
+							<h3 class="text-lg font-semibold mb-1">
+								No se pudieron cargar los artículos del blog
+							</h3>
+							<p class="text-sm opacity-90">{blogError}</p>
+						</div>
+					)
+				}
+
 				<div class="posts-container">
-					<ul
-						class="posts-list grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 list-none m-0 p-0 mb-12"
-					>
-						{
-							page.data.map((post) => (
-								<li
-									data-title={post.title.toLowerCase()}
-									data-labels={(post.labels || [])
-										.join(",")
-										.toLowerCase()}
-									class="bg-transparent rounded-none overflow-visible shadow-none transition-none hover:transform-none hover:shadow-none block"
-								>
-									<ArticleCard post={post} />
-								</li>
-							))
-						}
-					</ul>
+					{
+						page.data.length > 0 ? (
+							<ul
+								class="posts-list grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 list-none m-0 p-0 mb-12"
+							>
+								{
+									page.data.map((post) => (
+										<li
+											data-title={post.title.toLowerCase()}
+											data-labels={(post.labels || [])
+												.join(",")
+												.toLowerCase()}
+											class="bg-transparent rounded-none overflow-visible shadow-none transition-none hover:transform-none hover:shadow-none block"
+										>
+											<ArticleCard post={post} />
+										</li>
+									))
+								}
+							</ul>
+						) : (
+							!blogError && (
+								<div class="w-full text-center p-12 mb-12 text-text-muted bg-card-bg rounded-xl border border-gray-light/50 dark:bg-component-bg dark:border-gray-700">
+									<h3 class="text-xl font-semibold mb-2">
+										No hay artículos disponibles
+									</h3>
+									<p>
+										{categoriaFilter
+											? `No se encontraron artículos en la categoría "${categoriaFilter}".`
+											: allPosts.length > 0
+												? "Los artículos recuperados de Blogger no tienen etiquetas asignadas."
+												: "Aún no hay artículos publicados en el blog."}
+									</p>
+								</div>
+							)
+						)
+					}
 					<div
 						id="no-results"
 						class="hidden w-full text-center p-12 text-text-muted bg-card-bg rounded-xl border border-gray-light/50 dark:bg-component-bg dark:border-gray-700"

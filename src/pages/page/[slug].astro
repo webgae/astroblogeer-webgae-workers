@@ -2,7 +2,7 @@
 // src/pages/page/[slug].astro
 import Layout from "../../layouts/Layout.astro";
 import { slugify } from "../../utils";
-import { getServerSecret } from "../../server-env";
+import { getBloggerFetchHeaders, getServerSecret } from "../../server-env";
 
 export const prerender = false;
 
@@ -21,8 +21,10 @@ if (!slug || !API_KEY || !BLOG_ID) {
 
 let pages: BloggerPage[] = [];
 try {
-    const PAGES_URL = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/pages?key=${API_KEY}&status=live`;
-    const response = await fetch(PAGES_URL);
+    const PAGES_URL = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(BLOG_ID)}/pages?key=${encodeURIComponent(API_KEY)}&status=live`;
+    const response = await fetch(PAGES_URL, {
+        headers: getBloggerFetchHeaders(Astro.url),
+    });
     if (response.ok) {
         const data = await response.json();
         pages = data.items || [];
