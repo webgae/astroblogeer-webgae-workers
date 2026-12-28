@@ -1,5 +1,8 @@
 
 import type { APIRoute } from 'astro';
+import { getServerSecret } from '../../../server-env';
+
+export const prerender = false;
 
 export const POST: APIRoute = async ({ request, cookies }) => {
   const accessToken = cookies.get('google_access_token')?.value;
@@ -8,7 +11,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     return new Response(JSON.stringify({ error: 'No autorizado' }), { status: 401 });
   }
 
-  const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID;
+  const BLOG_ID = await getServerSecret('BLOGGER_BLOG_ID');
   if (!BLOG_ID) {
     return new Response(JSON.stringify({ error: 'BLOG_ID no configurado' }), { status: 500 });
   }

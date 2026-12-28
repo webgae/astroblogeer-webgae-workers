@@ -1,34 +1,54 @@
 import type { APIRoute } from 'astro';
-import { getFirstImage } from '../../utils';
+import { getServerSecret } from '../../server-env';
 
 export const prerender = false;
 
 export const GET: APIRoute = async ({ request }) => {
-	const API_KEY = import.meta.env.BLOGGER_API_KEY;
-	const BLOG_ID = import.meta.env.BLOGGER_BLOG_ID;
+	const API_KEY = await getServerSecret('BLOGGER_API_KEY');
+	const BLOG_ID = await getServerSecret('BLOGGER_BLOG_ID');
 
 	if (!API_KEY || !BLOG_ID) {
-		return new Response(JSON.stringify({ error: 'Blogger API credentials not configured' }), { status: 500 });
+		return new Response(JSON.stringify({ error: 'Blogger API credentials not configured' }), {
+			status: 500,
+			headers: { 'Content-Type': 'application/json' },
+		});
 	}
 
 	const url = new URL(request.url);
 	const nextPageToken = url.searchParams.get('pageToken');
+	const query = url.searchParams.get('q')?.trim();
+	const label = url.searchParams.get('label')?.trim();
 
-	let bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=true&maxResults=3&status=PUBLISHED`;
-
-	if (nextPageToken) {
-		bloggerUrl += `&pageToken=${nextPageToken}`;
+	let bloggerUrl: string;
+	if (query) {
+		bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts/search?q=${encodeURIComponent(query)}&key=${API_KEY}&fetchBodies=true&maxResults=20&status=PUBLISHED`;
+	} else if (label) {
+		bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?labels=${encodeURIComponent(label)}&key=${API_KEY}&fetchBodies=true&maxResults=20&status=PUBLISHED`;
+	} else {
+		bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=true&maxResults=3&status=PUBLISHED`;
+		if (nextPageToken) {
+			bloggerUrl += `&pageToken=${encodeURIComponent(nextPageToken)}`;
+		}
 	}
 
 	try {
 		const response = await fetch(bloggerUrl);
 		if (!response.ok) {
-			return new Response(JSON.stringify({ error: 'Failed to fetch posts' }), { status: 500 });
+			return new Response(JSON.stringify({ error: 'Failed to fetch posts' }), {
+				status: response.status,
+				headers: { 'Content-Type': 'application/json' },
+			});
 		}
 		const data = await response.json();
 
-		return new Response(JSON.stringify(data), { status: 200 });
-	} catch (error) {
-		return new Response(JSON.stringify({ error: 'Internal Server Error' }), { status: 500 });
+		return new Response(JSON.stringify(data), {
+			status: 200,
+			headers: { 'Content-Type': 'application/json' },
+		});
+	} catch {
+		return new Response(JSON.stringify({ error: 'Internal Server Error' }), {
+			status: 500,
+			headers: { 'Content-Type': 'application/json' },
+		});
 	}
 };

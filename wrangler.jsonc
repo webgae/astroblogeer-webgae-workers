@@ -1,19 +1,31 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "astroblogeer-webgae",
-  "main": "./dist/_worker.js/index.js",
+  "name": "astroblogeer-webgae-workers",
+  // TODO: confirmar que este account_id corresponde a la cuenta de despliegue (tomado de wrangler.toml).
+  "account_id": "09d478adf120a3052d0e95d1993665dc",
+  "main": "./dist/worker/entry.mjs",
   "compatibility_date": "2026-12-28",
+  "compatibility_flags": ["nodejs_compat"],
   "upload_source_maps": true,
   "assets": {
     "binding": "ASSETS",
-    "directory": "./dist"
+    "directory": "./dist/assets"
   },
+// Binding de Workers AI usado por /api/chat (consolidado desde wrangler.toml).
+  "ai": {
+    "binding": "AI"
+  },
+  // Binding KV de sesiones de Astro. TODO: confirmar que este namespace ID sigue activo.
+  "kv_namespaces": [
+    { "binding": "SESSION", "id": "75339142f2804e08bb335eec9926ede0" }
+  ],
+  // Preserva variables creadas en el panel de Cloudflare entre despliegues.
+  "keep_vars": true,
+  // Variables no secretas. Los secretos (RESEND_API_KEY, BLOGGER_API_KEY) se
+  // configuran como Secret en Cloudflare o con `wrangler secret put`.
   "vars": {
     "BLOGGER_BLOG_ID": "2756493429384988662",
     "CONTACT_EMAIL": "ximosa@gmail.com"
   },
-  "kv_namespaces": [
-    { "binding": "SESSION", "id": "75339142f2804e08bb335eec9926ede0" }
-  ],
   "observability": { "enabled": true }
 }
