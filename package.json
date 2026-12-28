@@ -4,9 +4,9 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev --host 0.0.0.0 --port 3000",
-    "build": "astro build",
+    "build": "astro build && node -e \"const fs=require('node:fs');const b='.cloudflare/output/v1/workers/default';if(fs.existsSync(b)){fs.rmSync('dist/worker',{recursive:true,force:true});fs.rmSync('dist/assets',{recursive:true,force:true});fs.cpSync(b+'/bundle','dist/worker',{recursive:true});fs.cpSync(b+'/assets','dist/assets',{recursive:true});fs.rmSync('.cloudflare/output',{recursive:true,force:true});}\"",
     "preview": "astro preview --host 0.0.0.0 --port 3000",
-    "deploy": "astro build && wrangler deploy",
+    "deploy": "npm run build && wrangler deploy",
     "check": "astro check",
     "astro": "astro"
   },

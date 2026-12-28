@@ -4,13 +4,13 @@
   "name": "astroblogeer-webgae",
   // TODO: confirmar que este account_id corresponde a la cuenta de despliegue (tomado de wrangler.toml).
   "account_id": "09d478adf120a3052d0e95d1993665dc",
-  "main": "./.cloudflare/output/v1/workers/default/bundle/entry.mjs",
+  "main": "./dist/worker/entry.mjs",
   "compatibility_date": "2026-12-28",
   "compatibility_flags": ["nodejs_compat"],
   "upload_source_maps": true,
   "assets": {
     "binding": "ASSETS",
-    "directory": "./.cloudflare/output/v1/workers/default/assets"
+    "directory": "./dist/assets"
   },
   // Binding de Workers AI usado por /api/chat (consolidado desde wrangler.toml).
   "ai": {

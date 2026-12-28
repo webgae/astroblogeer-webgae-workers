@@ -16,6 +16,7 @@ function slugify(text) {
     .replace(/-+$/, '');
 }
 import cloudflare from '@astrojs/cloudflare';
+import node from '@astrojs/node';
 import pwa from '@vite-pwa/astro';
 import tailwind from '@astrojs/tailwind';
 import { loadEnv } from 'vite';
@@ -47,19 +48,24 @@ async function getBloggerPostUrls(siteUrl) {
 const site = 'https://webgae.com';
 const bloggerUrls = await getBloggerPostUrls(site);
 
+const isDevCommand = process.argv.slice(2).includes('dev');
+
 // https://astro.build/config
 export default defineConfig({
   // Usamos una variable de entorno para el dominio.
   // En desarrollo, usará localhost. En producción, usará la URL que definas.
   site: site,
   output: 'server',
-  adapter: cloudflare({
-    prerenderEnvironment: 'node',
-    imageService: 'compile',
-    // Pass-through a @cloudflare/vite-plugin: evita ejecutar workerd para generar tipos runtime en entornos sin soporte.
-    // @ts-expect-error Option forwarded via ...cloudflareOptions to @cloudflare/vite-plugin
-    types: { includeRuntime: false },
-  }),
+  adapter: isDevCommand
+    ? node({ mode: 'standalone' })
+    : cloudflare({
+        prerenderEnvironment: 'node',
+        imageService: 'compile',
+        remoteBindings: false,
+        // Pass-through a @cloudflare/vite-plugin: evita ejecutar workerd para generar tipos runtime en entornos sin soporte.
+        // @ts-expect-error Option forwarded via ...cloudflareOptions to @cloudflare/vite-plugin
+        types: { includeRuntime: false },
+      }),
   integrations: [
     tailwind({
       applyBaseStyles: false, // No aplicar estilos base de Tailwind automáticamente
