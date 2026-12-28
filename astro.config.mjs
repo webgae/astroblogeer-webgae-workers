@@ -24,13 +24,15 @@ import { loadEnv } from 'vite';
 const env = loadEnv(process.env.NODE_ENV || 'development', process.cwd(), '');
 
 async function getBloggerPostUrls(siteUrl) {
-  const API_KEY = env.BLOGGER_API_KEY;
-  const BLOG_ID = env.BLOGGER_BLOG_ID;
+  const API_KEY = env.BLOGGER_API_KEY?.trim();
+  const BLOG_ID = env.BLOGGER_BLOG_ID?.trim();
   if (!API_KEY || !BLOG_ID) return [];
 
   try {
-    const bloggerApiUrl = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=false&maxResults=500`;
-    const response = await fetch(bloggerApiUrl);
+    const bloggerApiUrl = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(BLOG_ID)}/posts?key=${encodeURIComponent(API_KEY)}&fetchBodies=false&maxResults=500`;
+    const response = await fetch(bloggerApiUrl, {
+      headers: { Accept: 'application/json', Referer: `${siteUrl}/` },
+    });
     if (!response.ok) throw new Error('Failed to fetch posts from Blogger API');
     const data = await response.json();
     const posts = data.items || [];
@@ -79,8 +81,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        navigateFallback: '/404',
-        navigateFallbackAllowlist: [/^\/blog/],
+        navigateFallback: null,
       },
       manifest: {
         name: 'Webgae - Desarrollo Web Moderno',

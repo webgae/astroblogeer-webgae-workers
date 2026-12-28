@@ -2,7 +2,7 @@
 import BlogPost from "../../layouts/BlogPost.astro";
 import VideoModal from "../../components/VideoModal.astro";
 import { slugify, cleanBlogContent } from "../../utils";
-import { getServerSecret } from "../../server-env";
+import { getBloggerFetchHeaders, getServerSecret } from "../../server-env";
 
 export const prerender = false;
 
@@ -16,20 +16,38 @@ interface Post {
 }
 
 const { slug } = Astro.params;
+const rewriteToBlogPage = (pageNum: string) => {
+  const rewriteUrl = new URL("/blog/", Astro.url.origin);
+  Astro.url.searchParams.forEach((v, k) => rewriteUrl.searchParams.set(k, v));
+  rewriteUrl.searchParams.set("page", pageNum);
+  return Astro.rewrite(rewriteUrl);
+};
+
+if (!slug) {
+  return Astro.redirect("/404");
+}
+
 const API_KEY = await getServerSecret("BLOGGER_API_KEY");
 const BLOG_ID = await getServerSecret("BLOGGER_BLOG_ID");
 
-if (!slug || !API_KEY || !BLOG_ID) {
+if (!API_KEY || !BLOG_ID) {
+  if (/^\d+$/.test(slug)) {
+    return rewriteToBlogPage(slug);
+  }
   return Astro.redirect("/404");
 }
 
 let allPosts: Post[] = [];
 try {
-  const bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=true&maxResults=500&status=PUBLISHED`;
-  const response = await fetch(bloggerUrl);
+  const bloggerUrl = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(BLOG_ID)}/posts?key=${encodeURIComponent(API_KEY)}&fetchBodies=true&maxResults=500&status=PUBLISHED`;
+  const response = await fetch(bloggerUrl, {
+    headers: getBloggerFetchHeaders(Astro.url),
+  });
   if (response.ok) {
     const data = await response.json();
     allPosts = data.items || [];
+  } else {
+    console.error("Blogger API error on blog slug:", response.status);
   }
 } catch (error) {
   console.warn("Could not fetch Blogger posts for blog slug:", error);
@@ -37,6 +55,9 @@ try {
 
 const post = allPosts.find((p) => slugify(p.title) === slug);
 if (!post) {
+  if (/^\d+$/.test(slug)) {
+    return rewriteToBlogPage(slug);
+  }
   return Astro.redirect("/404");
 }
 

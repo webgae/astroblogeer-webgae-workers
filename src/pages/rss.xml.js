@@ -1,7 +1,7 @@
 import rss from '@astrojs/rss';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { slugify } from '../utils';
-import { getServerSecret } from '../server-env';
+import { getBloggerFetchHeaders, getServerSecret } from '../server-env';
 
 export const prerender = false;
 
@@ -12,8 +12,10 @@ export async function GET(context) {
 	let posts = [];
 	if (API_KEY && BLOG_ID) {
 		try {
-			const URL = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&fetchBodies=true&maxResults=500`;
-			const response = await fetch(URL);
+			const URL = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(BLOG_ID)}/posts?key=${encodeURIComponent(API_KEY)}&fetchBodies=true&maxResults=500`;
+			const response = await fetch(URL, {
+				headers: getBloggerFetchHeaders(context.request?.url || context.url),
+			});
 			if (response.ok) {
 				const data = await response.json();
 				posts = data.items || [];
