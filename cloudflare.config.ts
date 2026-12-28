@@ -20,14 +20,14 @@ export default defineConfig({
 			// Binding KV de sesiones por defecto de Astro (proveniente de wrangler.jsonc).
 			// TODO: confirmar que este KV namespace ID sigue activo.
 			SESSION: bindings.kv({ id: "75339142f2804e08bb335eec9926ede0" }),
-			// Variable no secreta (proveniente de wrangler.toml).
+			// Variables no secretas (sincronizadas con wrangler.jsonc).
+			BLOGGER_BLOG_ID: bindings.text("2756493429384988662"),
 			CONTACT_EMAIL: bindings.text("ximosa@gmail.com"),
-			// TODO: definir secretos con `wrangler secret put <NOMBRE>` o en el panel de Cloudflare:
+			SITE: bindings.text("https://webgae.com"),
+			// Secretos requeridos (configurar con `wrangler secret put <NOMBRE>`):
+			// - BLOGGER_API_KEY
 			// - RESEND_API_KEY
-			// - EMAIL_FROM (opcional)
-			// - AI_MODEL (opcional)
-			// - BLOGGER_API_KEY (si se usan rutas dinamicas de Blogger)
-			// - BLOGGER_BLOG_ID (si se usan rutas dinamicas de Blogger)
+			// Opcionales: EMAIL_FROM, AI_MODEL
 		},
 	},
 });

@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { Resend } from "resend";
 import { getCloudflareEnv, getServerSecret } from "../../server-env";
 
-// Chatbot Webgae — Cloudflare Workers AI + envío de correo con Resend.
+// Chatbot Webgae — Cloudflare Workers AI (binding nativo AI) + envío de correo con Resend.
 // El modelo (Llama 4 Scout por defecto) conversa y, solo tras la confirmación
 // explícita del usuario, añade un bloque [ENVIAR_CORREO] que este endpoint
 // intercepta: extrae los datos, envía el correo y elimina el bloque de la
@@ -33,10 +33,7 @@ interface ChatEnv {
 	CONTACT_EMAIL?: string;
 	EMAIL_FROM?: string;
 	AI_MODEL?: string;
-	// Solo para el fallback REST (típico en local, donde el binding remoto de
-	// `astro dev` requiere sesión de preview). En producción manda el binding.
-	CLOUDFLARE_API_TOKEN?: string;
-	CLOUDFLARE_ACCOUNT_ID?: string;
+	// Binding nativo AI configurado en wrangler.jsonc ("ai": { "binding": "AI" }).
 }
 
 // Modelo por defecto: Llama 4 Scout (ninguno deprecado). Se puede cambiar con
@@ -213,60 +210,6 @@ async function sendLeadEmail(lead: LeadData, env: ChatEnv): Promise<boolean> {
 	}
 }
 
-// Solo desarrollo (`astro dev`): si el binding remoto no puede crear la
-// sesión de preview ("Could not create remote preview session"), se reutiliza
-// el token OAuth que `wrangler login` ya guardó en disco para llamar a la
-// misma API de Workers AI por REST. En producción esta rama no se ejecuta
-// (import.meta.env.DEV === false) y manda el binding `AI`.
-async function getDevWranglerCredentials(): Promise<{
-	token: string | null;
-	accountId: string | null;
-}> {
-	if (!import.meta.env.DEV) return { token: null, accountId: null };
-	try {
-		const fsSpecifier = "node:fs";
-		const osSpecifier = "node:os";
-		const pathSpecifier = "node:path";
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		const fs: any = await import(/* @vite-ignore */ fsSpecifier);
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		const os: any = await import(/* @vite-ignore */ osSpecifier);
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		const path: any = await import(/* @vite-ignore */ pathSpecifier);
-
-		const homedir = os.homedir() as string;
-		const appdata = (globalThis as { process?: { env?: Record<string, string> } }).process
-			?.env?.APPDATA;
-		const candidates = [
-			path.join(homedir, ".config", ".wrangler", "config", "default.toml"),
-			appdata ? path.join(appdata, "xdg.config", ".wrangler", "config", "default.toml") : "",
-		].filter(Boolean);
-
-		let token: string | null = null;
-		for (const file of candidates) {
-			if (fs.existsSync(file)) {
-				const match = fs.readFileSync(file, "utf8").match(/oauth_token\s*=\s*"([^"]+)"/);
-				if (match) {
-					token = match[1];
-					break;
-				}
-			}
-		}
-
-		let accountId: string | null = null;
-		const cwd =
-			(globalThis as { process?: { cwd?: () => string } }).process?.cwd?.() || homedir;
-		const wranglerToml = path.join(cwd, "wrangler.toml");
-		if (fs.existsSync(wranglerToml)) {
-			const match = fs.readFileSync(wranglerToml, "utf8").match(/account_id\s*=\s*"([^"]+)"/);
-			if (match) accountId = match[1];
-		}
-		return { token, accountId };
-	} catch {
-		return { token: null, accountId: null };
-	}
-}
-
 async function runViaBinding(
 	ai: AiBinding,
 	model: string,
@@ -284,41 +227,6 @@ async function runViaBinding(
 	return extractAiText(result).trim();
 }
 
-async function runViaRest(
-	token: string,
-	accountId: string,
-	model: string,
-	messages: AiChatMessage[]
-): Promise<string> {
-	const response = await fetch(
-		`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`,
-		{
-			method: "POST",
-			headers: {
-				Authorization: `Bearer ${token}`,
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify({
-				messages,
-				max_tokens: MAX_TOKENS,
-				temperature: 0.4,
-			}),
-			signal: AbortSignal.timeout(20_000),
-		}
-	);
-	const data = (await response.json().catch(() => null)) as {
-		success?: boolean;
-		result?: Record<string, unknown>;
-		errors?: Array<{ message?: string }>;
-	} | null;
-
-	if (!response.ok || !data?.success || !data.result) {
-		const detail = data?.errors?.[0]?.message || `HTTP ${response.status}`;
-		throw new Error(`Workers AI REST: ${detail}`);
-	}
-	return extractAiText(data.result).trim();
-}
-
 export const POST: APIRoute = async ({ request }) => {
 	const runtimeEnv = await getCloudflareEnv<ChatEnv>();
 	const env: ChatEnv = {
@@ -331,12 +239,6 @@ export const POST: APIRoute = async ({ request }) => {
 			runtimeEnv.EMAIL_FROM || (await getServerSecret("EMAIL_FROM")),
 		AI_MODEL:
 			runtimeEnv.AI_MODEL || (await getServerSecret("AI_MODEL")),
-		CLOUDFLARE_API_TOKEN:
-			runtimeEnv.CLOUDFLARE_API_TOKEN ||
-			(await getServerSecret("CLOUDFLARE_API_TOKEN")),
-		CLOUDFLARE_ACCOUNT_ID:
-			runtimeEnv.CLOUDFLARE_ACCOUNT_ID ||
-			(await getServerSecret("CLOUDFLARE_ACCOUNT_ID")),
 	};
 
 	// --- Validación del payload (abuso / cuota) ---
@@ -387,28 +289,68 @@ export const POST: APIRoute = async ({ request }) => {
 		return json({ message: "No he recibido tu último mensaje.", emailSent: false }, 400);
 	}
 
-	// --- Workers AI: binding `AI` con fallback REST ---
-	// En producción manda el binding. Si hay credenciales REST en el entorno
-	// (típico en local: CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID en
-	// .dev.vars), se prueban primero: la sesión remota de `astro dev` puede
-	// fallar ("Could not create remote preview session") aunque la cuenta
-	// y el modelo funcionen por REST.
+	// --- Workers AI: solo binding nativo `AI` en producción ---
 	const model = env.AI_MODEL || DEFAULT_MODEL;
 	const aiMessages: AiChatMessage[] = [
 		{ role: "system", content: SYSTEM_PROMPT },
 		...recent,
 	];
-	// Credenciales REST: env explícito o, solo en dev, el login de wrangler.
-	const devCreds = await getDevWranglerCredentials();
-	const restToken = env.CLOUDFLARE_API_TOKEN || devCreds.token || undefined;
-	const restAccountId = env.CLOUDFLARE_ACCOUNT_ID || devCreds.accountId || undefined;
-	const hasRestCreds = Boolean(restToken && restAccountId);
 	const hasBinding = Boolean(env.AI && typeof env.AI.run === "function");
 
-	if (!hasRestCreds && !hasBinding) {
-		console.error(
-			"[chat] Sin binding AI (env.AI) ni credenciales REST. Revisa wrangler.toml (binding AI) o define CLOUDFLARE_API_TOKEN/CLOUDFLARE_ACCOUNT_ID."
-		);
+	let aiText = "";
+	if (hasBinding) {
+		try {
+			aiText = await runViaBinding(env.AI!, model, aiMessages);
+		} catch (error) {
+			console.error("[chat] Error en Workers AI (binding):", error);
+		}
+	} else if (import.meta.env.DEV && import.meta.env.MODE !== "production") {
+		// En `astro dev` (adaptador Node) no existe env.AI; alternativa solo local leyendo process.env sin secretos desplegados.
+		const devToken = typeof process !== "undefined" ? process.env?.CLOUDFLARE_API_TOKEN?.trim() : undefined;
+		const devAccountId = typeof process !== "undefined" ? process.env?.CLOUDFLARE_ACCOUNT_ID?.trim() : undefined;
+		if (!devToken || !devAccountId) {
+			console.error("[chat][dev] env.AI no disponible en astro dev y faltan CLOUDFLARE_API_TOKEN/CLOUDFLARE_ACCOUNT_ID en process.env.");
+			return json(
+				{
+					message:
+						"El asistente no está disponible ahora mismo. Escríbeme desde la página de contacto y te respondo igual.",
+					emailSent: false,
+				},
+				503
+			);
+		}
+		try {
+			const response = await fetch(
+				`https://api.cloudflare.com/client/v4/accounts/${devAccountId}/ai/run/${model}`,
+				{
+					method: "POST",
+					headers: {
+						Authorization: `Bearer ${devToken}`,
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify({
+						messages: aiMessages,
+						max_tokens: MAX_TOKENS,
+						temperature: 0.4,
+					}),
+					signal: AbortSignal.timeout(20_000),
+				}
+			);
+			const data = (await response.json().catch(() => null)) as {
+				success?: boolean;
+				result?: Record<string, unknown>;
+				errors?: Array<{ message?: string }>;
+			} | null;
+			if (!response.ok || !data?.success || !data.result) {
+				const detail = data?.errors?.[0]?.message || `HTTP ${response.status}`;
+				throw new Error(`Workers AI REST (dev): ${detail}`);
+			}
+			aiText = extractAiText(data.result).trim();
+		} catch (error) {
+			console.error("[chat][dev] Error en Workers AI (process.env):", error);
+		}
+	} else {
+		console.error("[chat] Sin binding AI (env.AI). Revisa wrangler.jsonc (\"ai\": { \"binding\": \"AI\" }).");
 		return json(
 			{
 				message:
@@ -417,22 +359,6 @@ export const POST: APIRoute = async ({ request }) => {
 			},
 			503
 		);
-	}
-
-	let aiText = "";
-	if (hasRestCreds) {
-		try {
-			aiText = await runViaRest(restToken!, restAccountId!, model, aiMessages);
-		} catch (error) {
-			console.error("[chat] Error en Workers AI (REST):", error);
-		}
-	}
-	if (!aiText && hasBinding) {
-		try {
-			aiText = await runViaBinding(env.AI!, model, aiMessages);
-		} catch (error) {
-			console.error("[chat] Error en Workers AI (binding):", error);
-		}
 	}
 
 	if (!aiText) {

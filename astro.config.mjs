@@ -46,8 +46,8 @@ async function getBloggerPostUrls(siteUrl) {
   }
 }
 
-// Usamos la URL de producción directamente para asegurar un sitemap correcto.
-const site = 'https://webgae.com';
+// Usamos SITE desde entorno (con fallback a producción) para asegurar canonical/sitemap correctos.
+const site = env.SITE?.trim() || 'https://webgae.com';
 const bloggerUrls = await getBloggerPostUrls(site);
 
 const isDevCommand = process.argv.slice(2).includes('dev');
