@@ -15,14 +15,22 @@
   "ai": {
     "binding": "AI"
   },
+  // Cloudflare Email Sending: restringido a un remitente y un destinatario verificados.
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "ximosa@gmail.com",
+      "allowed_sender_addresses": ["contacto@webgae.com"]
+    }
+  ],
   // Binding KV de sesiones de Astro. TODO: confirmar que este namespace ID sigue activo.
   "kv_namespaces": [
     { "binding": "SESSION", "id": "75339142f2804e08bb335eec9926ede0" }
   ],
   // Preserva variables creadas en el panel de Cloudflare entre despliegues.
   "keep_vars": true,
-  // Variables no secretas. Los secretos (RESEND_API_KEY, BLOGGER_API_KEY) se
-  // configuran como Secret en Cloudflare o con `wrangler secret put`.
+  // Variables no secretas. Los secretos (BLOGGER_API_KEY) se configuran como
+  // Secret en Cloudflare o con `wrangler secret put`.
   "vars": {
     "BLOGGER_BLOG_ID": "2756493429384988662",
     "CONTACT_EMAIL": "ximosa@gmail.com"

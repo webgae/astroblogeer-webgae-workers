@@ -34,7 +34,7 @@ El sitio estará disponible en `http://localhost:4321`
 - ✅ **Vercel Analytics**: Métricas de rendimiento integradas
 
 ### 📡 **APIs y Formularios**
-- ✅ **Formulario de Contacto**: Envío de emails con Resend
+- ✅ **Formulario de Contacto**: Envío de emails con Cloudflare Email Sending
 - ✅ **Newsletter**: Sistema de suscripción integrado
 - ✅ **Botones de Compartir**: Twitter, LinkedIn, Facebook, WhatsApp
 
@@ -166,7 +166,7 @@ Para facilitar la detección de errores durante el desarrollo, el comando `npm r
 - **UI**: [Preact](https://preactjs.com/) v10.27.2 para componentes interactivos
 - **Styling**: CSS personalizado con variables CSS para temas oscuro/claro
 - **Content**: Astro Content Collections + Blogger API v3
-- **Emails**: [Resend](https://resend.com/) v6.2.2 para formularios
+- **Emails**: [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/) mediante binding `EMAIL` para formularios
 - **PWA**: [Vite PWA](https://vite-pwa-org.github.io/) v1.1.1
 - **Deployment**: [Vercel](https://vercel.com/) con SSR
 - **Optimización**: Sharp v0.34.3 para procesamiento de imágenes
@@ -182,9 +182,8 @@ Crea un archivo `.env` en la raíz del proyecto:
 BLOGGER_API_KEY=tu_api_key_aqui
 BLOGGER_BLOG_ID=tu_blog_id_aqui
 
-# Resend (para formularios de contacto y newsletter)
-RESEND_API_KEY=tu_resend_api_key
-EMAIL_TO=tu_email_destino
+# Cloudflare Email Sending (binding EMAIL configurado en wrangler.jsonc)
+CONTACT_EMAIL=ximosa@gmail.com
 
 # Google OAuth (para autenticación en create-post)
 GOOGLE_CLIENT_ID=tu_google_client_id
@@ -209,12 +208,11 @@ SITE_URL=https://tudominio.com
 5. Obtén tu Blog ID desde la URL de tu blog de Blogger
 6. Añade las variables al archivo `.env`
 
-### Configuración de Resend
+### Configuración de Cloudflare Email Sending
 
-1. Crea una cuenta en [Resend](https://resend.com/)
-2. Obtén tu API Key desde el dashboard
-3. Añade las variables al archivo `.env`
-4. Para producción, verifica tu dominio en Resend y actualiza el campo `from` en los archivos API
+1. Ten el dominio remitente onboardeado en Cloudflare Email Sending
+2. Configura el binding `EMAIL` en `wrangler.jsonc` (`send_email`) con el remitente y destinatario permitidos
+3. El envío se realiza con `env.EMAIL.send(...)` desde el Worker; no requiere API key
 
 ### Configuración de Google OAuth (para create-post)
 
@@ -303,7 +301,7 @@ El sitio puede importar posts desde Blogger API:
 
 ### Formulario de Contacto
 
-Ubicado en `/contact`, envía emails usando Resend:
+Ubicado en `/contact`, envía emails usando Cloudflare Email Sending (binding `EMAIL`):
 
 - Validación de campos
 - Mensajes de error/éxito

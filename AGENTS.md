@@ -302,7 +302,7 @@ export const POST: APIRoute = async ({ request }) => {
 
 Required variables in `.env`:
 - `BLOGGER_API_KEY`, `BLOGGER_BLOG_ID` - Blogger integration
-- `RESEND_API_KEY`, `EMAIL_TO` - Email forms
+- Binding `EMAIL` (Cloudflare Email Sending) and `CONTACT_EMAIL` - Email forms
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` - OAuth
 - `PUBLIC_TINYMCE_API_KEY` - Rich text editor
 - `GEMINI_API_KEY` - AI content generation

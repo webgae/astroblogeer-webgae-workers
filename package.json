@@ -21,7 +21,6 @@
     "@vite-pwa/astro": "^2.0.5",
     "astro": "^7.5.3",
     "preact": "^10.27.2",
-    "resend": "^6.2.2",
     "sharp": "^0.34.3",
     "tinymce": "^8.2.0",
     "typescript": "^5.9.3",

@@ -1,8 +1,7 @@
 import type { APIRoute } from "astro";
-import { Resend } from "resend";
 import { getCloudflareEnv, getServerSecret } from "../../server-env";
 
-// Chatbot Webgae — Cloudflare Workers AI (binding nativo AI) + envío de correo con Resend.
+// Chatbot Webgae — Cloudflare Workers AI (binding nativo AI) + envío de correo con Cloudflare Email Sending (binding EMAIL).
 // El modelo (Llama 4 Scout por defecto) conversa y, solo tras la confirmación
 // explícita del usuario, añade un bloque [ENVIAR_CORREO] que este endpoint
 // intercepta: extrae los datos, envía el correo y elimina el bloque de la
@@ -29,11 +28,11 @@ interface AiBinding {
 
 interface ChatEnv {
 	AI?: AiBinding;
-	RESEND_API_KEY?: string;
 	CONTACT_EMAIL?: string;
-	EMAIL_FROM?: string;
 	AI_MODEL?: string;
-	// Binding nativo AI configurado en wrangler.jsonc ("ai": { "binding": "AI" }).
+	EMAIL?: EmailBinding;
+	// Bindings nativos configurados en wrangler.jsonc:
+	// "ai": { "binding": "AI" } y "send_email": [{ "name": "EMAIL" }].
 }
 
 // Modelo por defecto: Llama 4 Scout (ninguno deprecado). Se puede cambiar con
@@ -149,23 +148,16 @@ function json(body: Record<string, unknown>, status = 200): Response {
 }
 
 async function sendLeadEmail(lead: LeadData, env: ChatEnv): Promise<boolean> {
-	const resendApiKey =
-		env.RESEND_API_KEY ||
-		import.meta.env.RESEND_API_KEY ||
-		process.env.RESEND_API_KEY;
+	const emailBinding = env.EMAIL;
 	const to = env.CONTACT_EMAIL || import.meta.env.CONTACT_EMAIL || "ximosa@gmail.com";
-	const from =
-		env.EMAIL_FROM ||
-		import.meta.env.EMAIL_FROM ||
-		"Asistente Webgae <onboarding@resend.dev>";
+	const from = "contacto@webgae.com";
 
-	if (!resendApiKey) {
-		console.error("[chat] RESEND_API_KEY no configurada; no se puede enviar el correo");
+	if (!emailBinding || typeof emailBinding.send !== "function") {
+		console.error("[chat] Binding EMAIL no disponible; no se puede enviar el correo");
 		return false;
 	}
 
 	try {
-		const resend = new Resend(resendApiKey);
 		const subject = `Consulta web desde el chat: ${lead.nombre} (${lead.urgencia})`;
 		const html = `
 			<h2>Nueva consulta recibida desde el chatbot</h2>
@@ -190,19 +182,15 @@ async function sendLeadEmail(lead: LeadData, env: ChatEnv): Promise<boolean> {
 			lead.resumen,
 		].join("\n");
 
-		const { error } = await resend.emails.send({
+		await emailBinding.send({
 			from,
-			to: [to],
-			reply_to: lead.email,
+			to,
+			replyTo: lead.email,
 			subject,
 			html,
 			text,
 		});
 
-		if (error) {
-			console.error("[chat] Error enviando correo con Resend:", error);
-			return false;
-		}
 		return true;
 	} catch (error) {
 		console.error("[chat] Excepción enviando correo:", error);
@@ -231,12 +219,8 @@ export const POST: APIRoute = async ({ request }) => {
 	const runtimeEnv = await getCloudflareEnv<ChatEnv>();
 	const env: ChatEnv = {
 		...runtimeEnv,
-		RESEND_API_KEY:
-			(await getServerSecret("RESEND_API_KEY")) || runtimeEnv.RESEND_API_KEY,
 		CONTACT_EMAIL:
 			(await getServerSecret("CONTACT_EMAIL")) || runtimeEnv.CONTACT_EMAIL,
-		EMAIL_FROM:
-			runtimeEnv.EMAIL_FROM || (await getServerSecret("EMAIL_FROM")),
 		AI_MODEL:
 			runtimeEnv.AI_MODEL || (await getServerSecret("AI_MODEL")),
 	};

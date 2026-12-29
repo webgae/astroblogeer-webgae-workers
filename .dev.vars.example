@@ -1,11 +1,9 @@
 # Variables locales para `wrangler dev` (copia a `.dev.vars` y rellena con claves rotadas/de prueba).
 # Secretos (nunca commitear valores reales):
 BLOGGER_API_KEY=
-RESEND_API_KEY=
 
 # Variables de configuración:
 BLOGGER_BLOG_ID=2756493429384988662
 CONTACT_EMAIL=ximosa@gmail.com
 SITE=https://webgae.com
-EMAIL_FROM=
 AI_MODEL=

@@ -17,6 +17,11 @@ export default defineConfig({
 		env: {
 			// Binding de Workers AI usado por /api/chat (proveniente de wrangler.toml).
 			AI: bindings.ai(),
+			// Cloudflare Email Sending: restringido a un remitente y un destinatario verificados.
+			EMAIL: bindings.sendEmail({
+				destinationAddress: "ximosa@gmail.com",
+				allowedSenderAddresses: ["contacto@webgae.com"],
+			}),
 			// Binding KV de sesiones por defecto de Astro (proveniente de wrangler.jsonc).
 			// TODO: confirmar que este KV namespace ID sigue activo.
 			SESSION: bindings.kv({ id: "75339142f2804e08bb335eec9926ede0" }),
@@ -26,8 +31,7 @@ export default defineConfig({
 			SITE: bindings.text("https://webgae.com"),
 			// Secretos requeridos (configurar con `wrangler secret put <NOMBRE>`):
 			// - BLOGGER_API_KEY
-			// - RESEND_API_KEY
-			// Opcionales: EMAIL_FROM, AI_MODEL
+			// Opcionales: AI_MODEL
 		},
 	},
 });
