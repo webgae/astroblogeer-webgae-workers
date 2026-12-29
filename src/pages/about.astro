@@ -2,9 +2,9 @@
 import Layout from "../layouts/Layout.astro";
 import BaseHead from "../components/BaseHead.astro";
 
-const pageTitle = "Sobre Mí - Joaquín WebGae";
+const pageTitle = "Sobre Mí - Joaquín | WebGae";
 const description =
-	"Desarrollador Full Stack y Experto en WordPress apasionado por crear experiencias digitales de alto rendimiento.";
+	"Desarrollador web especializado en Astro, JavaScript moderno, WordPress avanzado y despliegue en Cloudflare.";
 ---
 
 <Layout title={pageTitle} description={description}>
@@ -15,146 +15,215 @@ const description =
 		class="hero-dots w-screen ml-[calc(-50vw+50%)] mr-[calc(-50vw+50%)] text-center border-b border-gray-200 dark:border-gray-800"
 	>
 		<div class="max-w-[1200px] mx-auto py-[clamp(4rem,10vh,8rem)] px-8">
+			<p
+				class="text-sm font-semibold uppercase tracking-widest text-text-secondary mb-4"
+			>
+				Desarrollo Web &amp; Arquitectura Moderna
+			</p>
 			<h1
 				class="text-[clamp(2.5rem,5vw,4rem)] mb-6 text-text-primary font-extrabold tracking-tight leading-tight"
 			>
 				Joaquín — WebGae
 			</h1>
 			<p
-				class="text-[clamp(1.1rem,2.5vw,1.4rem)] max-w-[700px] mx-auto mb-10 leading-relaxed text-text-secondary"
+				class="text-[clamp(1.1rem,2.5vw,1.35rem)] max-w-[700px] mx-auto mb-10 leading-relaxed text-text-secondary"
 			>
-				Transformando ideas complejas en experiencias digitales simples,
-				rápidas y efectivas.
+				Diseño y desarrollo sitios y aplicaciones web rápidos,
+				mantenibles y orientados a resultados, combinando la precisión
+				del desarrollo moderno con la versatilidad de WordPress.
 			</p>
 
-			<div class="flex justify-center gap-4">
+			<div class="flex flex-wrap justify-center gap-4">
 				<a
 					href="/contact"
-					class="inline-block px-8 py-4 rounded-xl font-bold text-lg bg-gray-900 text-white dark:bg-white dark:text-gray-900 hover:opacity-80 hover:-translate-y-1 transition-all duration-300"
-					>Hablemos</a
+					class="inline-flex items-center justify-center px-8 py-4 rounded-xl font-bold text-lg bg-gray-900 text-white dark:bg-white dark:text-gray-900 hover:opacity-85 hover:-translate-y-0.5 transition-all duration-300"
 				>
+					Hablemos
+				</a>
+				<a
+					href="https://github.com/ximosa"
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label="Visitar el perfil de GitHub de Joaquín (ximosa) en una nueva pestaña"
+					class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl font-bold text-lg bg-transparent border-2 border-gray-900 text-gray-900 dark:border-white dark:text-white hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-900 hover:-translate-y-0.5 transition-all duration-300"
+				>
+					<svg
+						class="w-5 h-5 fill-current shrink-0"
+						viewBox="0 0 24 24"
+						aria-hidden="true"
+					>
+						<path
+							fill-rule="evenodd"
+							clip-rule="evenodd"
+							d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+						></path>
+					</svg>
+					<span>GitHub (@ximosa)</span>
+				</a>
 			</div>
 		</div>
 	</section>
 
 	<main class="max-w-[900px] mx-auto px-8 py-16">
-		<!-- Bio Section -->
-		<section class="mb-20">
+		<!-- Enfoque actual y trayectoria -->
+		<section class="mb-16">
 			<h2
-				class="text-3xl font-bold text-text-primary mb-8 border-b border-gray-100 dark:border-gray-800 pb-4"
+				class="text-3xl font-bold text-text-primary mb-6 border-b border-gray-100 dark:border-gray-800 pb-4"
 			>
-				Mi Trayectoria
+				Sobre mí y la evolución de WebGae
 			</h2>
 			<div
-				class="prose prose-lg dark:prose-invert max-w-none text-text-secondary leading-relaxed"
+				class="prose prose-lg dark:prose-invert max-w-none text-text-secondary leading-relaxed space-y-5"
 			>
-				<p class="mb-6">
-					Soy Joaquín, un desarrollador apasionado por el ecosistema
-					web moderno. Mi enfoque se centra en llevar proyectos desde
-					el concepto inicial hasta convertirlos en productos
-					digitales de alto rendimiento, priorizando siempre la
-					experiencia de usuario y la calidad del código.
+				<p>
+					Soy Joaquín, desarrollador web enfocado en construir
+					productos digitales claros, veloces y fáciles de mantener.
+					Trabajo cada proyecto desde la definición técnica hasta su
+					puesta en producción, cuidando tanto la experiencia de
+					usuario como la solidez del código.
 				</p>
 				<p>
-					Me especializo en dos mundos: la potencia del desarrollo a
-					medida con
-					<strong>JavaScript (React, Astro, Node.js)</strong> y la flexibilidad
-					de
-					<strong>WordPress</strong> avanzado. Esta combinación me permite
-					elegir la herramienta perfecta para cada problema.
+					<strong>WebGae</strong> refleja esa evolución técnica: el
+					sitio ha dado el salto hacia una arquitectura moderna basada
+					en <strong>Astro</strong> con renderizado en servidor (SSR),
+					islas interactivas con <strong>Preact</strong>, estilos con
+					<strong>Tailwind CSS</strong>, gestión de contenido híbrida
+					(Blogger API y Markdown/MDX) y despliegue en
+					<strong>Cloudflare</strong>.
+				</p>
+				<p>
+					Además de este enfoque con JavaScript y TypeScript, sigo
+					trabajando en profundidad con <strong>WordPress</strong> y
+					<strong>WooCommerce</strong> a medida, eligiendo siempre la
+					tecnología que mejor responde a las necesidades reales de
+					cada proyecto.
 				</p>
 			</div>
 		</section>
 
-		<!-- Habilidades Técnicas Simplificadas -->
-		<section class="mb-20">
+		<!-- Bloque destacado de GitHub -->
+		<section class="mb-16">
+			<div
+				class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 p-8 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50"
+			>
+				<div class="space-y-2 max-w-[540px]">
+					<h2 class="text-2xl font-bold text-text-primary">
+						Código y proyectos en GitHub
+					</h2>
+					<p class="text-text-secondary leading-relaxed">
+						Explora mis repositorios públicos, experimentos con
+						Astro y Cloudflare, y el código detrás de mis proyectos
+						web en GitHub.
+					</p>
+				</div>
+				<a
+					href="https://github.com/ximosa"
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label="Abrir perfil de GitHub de ximosa en una nueva pestaña"
+					class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-base bg-gray-900 text-white dark:bg-white dark:text-gray-900 hover:opacity-85 hover:-translate-y-0.5 transition-all duration-300 shrink-0"
+				>
+					<svg
+						class="w-5 h-5 fill-current shrink-0"
+						viewBox="0 0 24 24"
+						aria-hidden="true"
+					>
+						<path
+							fill-rule="evenodd"
+							clip-rule="evenodd"
+							d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+						></path>
+					</svg>
+					<span>Ver perfil en GitHub</span>
+				</a>
+			</div>
+		</section>
+
+		<!-- Stack Tecnológico -->
+		<section class="mb-16">
 			<h2
 				class="text-3xl font-bold text-text-primary mb-8 border-b border-gray-100 dark:border-gray-800 pb-4"
 			>
 				Stack Tecnológico
 			</h2>
 
-			<div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-10">
 				<div>
 					<h3 class="text-xl font-bold text-text-primary mb-4">
-						Frontend & Modern Web
+						Frontend &amp; Web Moderna
 					</h3>
 					<ul class="space-y-3">
 						<li class="flex items-center text-text-secondary">
-							<span class="mr-3 text-gray-400">—</span> Astro & Next.js
+							<span class="mr-3 text-gray-400">—</span> Astro (SSR e Islas)
 						</li>
 						<li class="flex items-center text-text-secondary">
-							<span class="mr-3 text-gray-400">—</span> React & TypeScript
+							<span class="mr-3 text-gray-400">—</span> Preact, React &amp; TypeScript
 						</li>
 						<li class="flex items-center text-text-secondary">
 							<span class="mr-3 text-gray-400">—</span> Tailwind CSS
 						</li>
 						<li class="flex items-center text-text-secondary">
-							<span class="mr-3 text-gray-400">—</span> Web Performance
-							(Core Web Vitals)
+							<span class="mr-3 text-gray-400">—</span> Optimización de rendimiento y SEO técnico
 						</li>
 					</ul>
 				</div>
 
 				<div>
 					<h3 class="text-xl font-bold text-text-primary mb-4">
-						Backend & CMS
+						Backend, CMS &amp; Despliegue
 					</h3>
 					<ul class="space-y-3">
 						<li class="flex items-center text-text-secondary">
-							<span class="mr-3 text-gray-400">—</span> WordPress Avanzado
-							(Temas/Plugins)
+							<span class="mr-3 text-gray-400">—</span> WordPress &amp; WooCommerce a medida
 						</li>
 						<li class="flex items-center text-text-secondary">
-							<span class="mr-3 text-gray-400">—</span> Node.js & PHP
+							<span class="mr-3 text-gray-400">—</span> Node.js &amp; PHP
 						</li>
 						<li class="flex items-center text-text-secondary">
-							<span class="mr-3 text-gray-400">—</span> SQL & NoSQL
-							Databases
+							<span class="mr-3 text-gray-400">—</span> Integración de APIs y contenido (Blogger, MDX)
 						</li>
 						<li class="flex items-center text-text-secondary">
-							<span class="mr-3 text-gray-400">—</span> Cloudflare &
-							Serverless
+							<span class="mr-3 text-gray-400">—</span> Cloudflare Workers &amp; Pages
 						</li>
 					</ul>
 				</div>
 			</div>
 		</section>
 
-		<!-- Filosofía -->
-		<section class="mb-20">
+		<!-- Principios de trabajo -->
+		<section class="mb-16">
 			<div
-				class="bg-gray-50 dark:bg-gray-900/50 p-10 rounded-2xl border border-gray-100 dark:border-gray-800"
+				class="bg-gray-50 dark:bg-gray-900/50 p-8 sm:p-10 rounded-2xl border border-gray-100 dark:border-gray-800"
 			>
 				<h2 class="text-2xl font-bold text-text-primary mb-6">
-					Mi Filosofía de Trabajo
+					Cómo trabajo
 				</h2>
 				<div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
 					<div>
-						<h4 class="font-bold text-text-primary mb-2">
-							Código Limpio
-						</h4>
-						<p class="text-text-secondary">
-							Escribo código mantenible y escalable, pensando
-							siempre en el futuro del proyecto.
+						<h3 class="font-bold text-base text-text-primary mb-2">
+							Código mantenible
+						</h3>
+						<p class="text-text-secondary leading-relaxed">
+							Arquitecturas limpias y modulares pensadas para
+							evolucionar sin fricciones con el tiempo.
 						</p>
 					</div>
 					<div>
-						<h4 class="font-bold text-text-primary mb-2">
-							Rendimiento
-						</h4>
-						<p class="text-text-secondary">
-							La velocidad no es negociable. Cada milisegundo
-							cuenta para la experiencia de usuario.
+						<h3 class="font-bold text-base text-text-primary mb-2">
+							Rendimiento real
+						</h3>
+						<p class="text-text-secondary leading-relaxed">
+							JavaScript mínimo en cliente, carga rápida y buenas
+							prácticas de accesibilidad y SEO desde la base.
 						</p>
 					</div>
 					<div>
-						<h4 class="font-bold text-text-primary mb-2">
-							Transparencia
-						</h4>
-						<p class="text-text-secondary">
-							Comunicación clara y honesta durante todo el proceso
-							de desarrollo.
+						<h3 class="font-bold text-base text-text-primary mb-2">
+							Comunicación directa
+						</h3>
+						<p class="text-text-secondary leading-relaxed">
+							Transparencia técnica y foco en resolver problemas
+							concretos sin complejidad innecesaria.
 						</p>
 					</div>
 				</div>
@@ -165,18 +234,19 @@ const description =
 		<section
 			class="text-center pt-8 border-t border-gray-200 dark:border-gray-800"
 		>
-			<h2 class="text-3xl font-bold text-text-primary mb-6">
+			<h2 class="text-3xl font-bold text-text-primary mb-4">
 				¿Listo para trabajar juntos?
 			</h2>
-			<p class="text-xl text-text-secondary mb-8">
-				Cuéntame sobre tu proyecto y veamos cómo podemos hacerlo
-				realidad.
+			<p class="text-lg text-text-secondary mb-8 max-w-[600px] mx-auto">
+				Cuéntame qué necesitas construir o mejorar y vemos el enfoque
+				técnico más adecuado.
 			</p>
 			<a
 				href="/contact"
-				class="inline-block px-8 py-4 rounded-xl font-bold text-lg bg-transparent border-2 border-gray-900 text-gray-900 dark:border-white dark:text-white hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-900 hover:-translate-y-1 transition-all duration-300"
-				>Contactar Ahora</a
+				class="inline-block px-8 py-4 rounded-xl font-bold text-lg bg-transparent border-2 border-gray-900 text-gray-900 dark:border-white dark:text-white hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-900 hover:-translate-y-0.5 transition-all duration-300"
 			>
+				Contactar Ahora
+			</a>
 		</section>
 	</main>
 </Layout>
