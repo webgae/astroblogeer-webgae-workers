@@ -118,41 +118,55 @@ const excerpt = extractExcerpt(
 	) : variant === "compact" ? (
 		<article class="group editorial-card rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 border border-editorial-border dark:border-slate-700/80 relative h-full">
 			<div
-				class={`absolute left-0 top-0 bottom-0 w-1 ${theme.accentBarClass}`}
+				class={`absolute left-0 top-0 bottom-0 w-1 z-10 ${theme.accentBarClass}`}
 				aria-hidden="true"
 			/>
 			<a
 				href={postHref}
-				class="flex flex-col justify-between h-full p-6 sm:p-7 pl-7 sm:pl-8 focus:outline-none focus-visible:ring-2 focus-visible:ring-editorial-brand"
+				class="flex flex-col h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-editorial-brand"
 			>
-				<div>
-					<div class="flex items-center justify-between gap-2 mb-3.5 flex-wrap">
-						<span
-							class={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border ${theme.badgeClass}`}
-						>
-							{primaryLabel}
-						</span>
-						<span class="text-xs font-medium text-editorial-muted dark:text-slate-400">
-							{readingTime}
-						</span>
+				{heroImage && (
+					<div class="relative w-full aspect-[16/9] overflow-hidden bg-slate-100 dark:bg-slate-800 border-b border-editorial-border dark:border-slate-800">
+						<img
+							width="480"
+							height="270"
+							class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 rounded-none"
+							src={heroImage}
+							alt={`Imagen destacada para ${post.title}`}
+							loading="lazy"
+						/>
+					</div>
+				)}
+				<div class="flex flex-col justify-between flex-1 p-6 pl-7">
+					<div>
+						<div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+							<span
+								class={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border ${theme.badgeClass}`}
+							>
+								{primaryLabel}
+							</span>
+							<span class="text-xs font-medium text-editorial-muted dark:text-slate-400">
+								{readingTime}
+							</span>
+						</div>
+
+						<h3 class="text-xl font-bold text-editorial-ink dark:text-white leading-snug mb-2.5 group-hover:text-editorial-brand dark:group-hover:text-blue-400 transition-colors">
+							{post.title}
+						</h3>
+
+						{excerpt && (
+							<p class="text-sm text-editorial-muted dark:text-slate-300 leading-relaxed line-clamp-2">
+								{excerpt}
+							</p>
+						)}
 					</div>
 
-					<h3 class="text-xl font-bold text-editorial-ink dark:text-white leading-snug mb-3 group-hover:text-editorial-brand dark:group-hover:text-blue-400 transition-colors">
-						{post.title}
-					</h3>
-
-					{excerpt && (
-						<p class="text-sm text-editorial-muted dark:text-slate-300 leading-relaxed line-clamp-3">
-							{excerpt}
-						</p>
-					)}
-				</div>
-
-				<div class="mt-5 pt-4 border-t border-editorial-border dark:border-slate-800 flex items-center justify-between text-xs font-medium text-editorial-muted dark:text-slate-400">
-					<FormattedDate date={new Date(post.published)} />
-					<span class="font-bold text-editorial-brand dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
-						Leer →
-					</span>
+					<div class="mt-4 pt-3.5 border-t border-editorial-border dark:border-slate-800 flex items-center justify-between text-xs font-medium text-editorial-muted dark:text-slate-400">
+						<FormattedDate date={new Date(post.published)} />
+						<span class="font-bold text-editorial-brand dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
+							Leer →
+						</span>
+					</div>
 				</div>
 			</a>
 		</article>
