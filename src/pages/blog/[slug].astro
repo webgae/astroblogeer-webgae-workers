@@ -1,7 +1,8 @@
 ---
 import BlogPost from "../../layouts/BlogPost.astro";
 import VideoModal from "../../components/VideoModal.astro";
-import { slugify, cleanBlogContent } from "../../utils";
+import { slugify, cleanBlogContent, getFirstImage } from "../../utils";
+import { estimateReadingTime, extractExcerpt } from "../../utils/editorial";
 import { getBloggerFetchHeaders, getServerSecret } from "../../server-env";
 
 export const prerender = false;
@@ -53,13 +54,23 @@ try {
   console.warn("Could not fetch Blogger posts for blog slug:", error);
 }
 
-const post = allPosts.find((p) => slugify(p.title) === slug);
+// Ordenar cronológicamente para navegación anterior/siguiente consistente
+allPosts.sort(
+  (a, b) => new Date(b.published).valueOf() - new Date(a.published).valueOf(),
+);
+
+const currentIndex = allPosts.findIndex((p) => slugify(p.title) === slug);
+const post = currentIndex >= 0 ? allPosts[currentIndex] : undefined;
 if (!post) {
   if (/^\d+$/.test(slug)) {
     return rewriteToBlogPage(slug);
   }
   return Astro.redirect("/404");
 }
+
+const prevPost =
+  currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1] : null;
+const nextPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
 
 const currentPostLabels = post.labels || [];
 const relatedPosts = allPosts
@@ -72,6 +83,8 @@ const relatedPosts = allPosts
 
 const { title, content = "", published, updated } = post;
 const postSlug = slugify(title);
+const heroImage = getFirstImage(content);
+const readingMeta = estimateReadingTime(content);
 
 // Procesar el contenido para limpiar imágenes usando la función de utilidad
 let processedContent = cleanBlogContent(content);
@@ -97,21 +110,28 @@ processedContent = processedContent.replace(youtubeRegex, (match, videoId) => {
 
 // Generar una descripción a partir del contenido del post
 const description = content.replace(/<[^>]*>?/gm, "").substring(0, 160) + "...";
+const introExcerpt = extractExcerpt(content, 210);
 ---
 
 <BlogPost
   slug={postSlug}
   title={title}
   description={description}
+  introExcerpt={introExcerpt}
+  heroImage={heroImage}
+  readingTime={readingMeta.label}
+  wordCount={readingMeta.wordCount}
   pubDate={new Date(published)}
   updatedDate={updated ? new Date(updated) : null}
   relatedPosts={relatedPosts}
+  prevPost={prevPost}
+  nextPost={nextPost}
   post={post}
 >
   <div
     set:html={processedContent}
     id="postContent"
-    class="dark:[&_a]:!text-white [&_a:hover]:!text-[#0000cc] dark:[&_a:hover]:!text-gray-200 [&_.separator]:!my-0 [&_.separator]:max-w-full [&_.separator_a]:!m-0 [&_.separator_img]:w-full [&_.separator_img]:h-auto [&_.separator_iframe]:w-full [&_.separator_iframe]:h-auto [&_.separator_iframe]:aspect-video [&_.separator_iframe]:border-none [&_br]:hidden [&_table]:w-full [&_table]:text-left [&_table]:border-collapse [&_table]:mb-6 [&_thead]:bg-gray-100 [&_thead]:dark:bg-gray-800 [&_thead]:text-gray-700 [&_thead]:dark:text-gray-300 [&_thead]:uppercase [&_thead]:text-xs [&_thead]:font-bold [&_th]:px-4 [&_th]:py-3 [&_th]:border-b [&_th]:border-gray-200 [&_th]:dark:border-gray-700 [&_td]:px-4 [&_td]:py-3 [&_td]:border-b [&_td]:border-gray-200 [&_td]:dark:border-gray-700 [&_tr]:hover:bg-gray-50 [&_tr]:dark:hover:bg-gray-800/50 [&_tr]:transition-colors"
+    class="editorial-prose"
   />
   <VideoModal />
 </BlogPost>
@@ -123,7 +143,6 @@ const description = content.replace(/<[^>]*>?/gm, "").substring(0, 160) + "...";
 
     // Envolver tablas para que sean responsivas (scroll horizontal en móviles)
     postContent.querySelectorAll("table").forEach((table) => {
-      // Si la tabla ya tiene un wrapper responsivo, no hacer nada (para evitar duplicados en re-renders)
       if (
         table.parentElement &&
         table.parentElement.classList.contains("overflow-x-auto")
@@ -133,7 +152,7 @@ const description = content.replace(/<[^>]*>?/gm, "").substring(0, 160) + "...";
 
       const wrapper = document.createElement("div");
       wrapper.className =
-        "overflow-x-auto my-8 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm";
+        "overflow-x-auto my-8 rounded-xl border border-[#DCE1E7] dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm";
       table.parentNode?.insertBefore(wrapper, table);
       wrapper.appendChild(table);
     });

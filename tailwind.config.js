@@ -29,6 +29,16 @@ export default {
         component: {
           bg: 'rgb(31, 41, 55)',
         },
+        // Tokens editoriales del blog
+        editorial: {
+          bg: '#F1F2F4',
+          surface: '#FFFFFF',
+          ink: '#20242B',
+          muted: '#475569',
+          brand: '#174EA6',
+          'brand-dark': '#103A7E',
+          border: '#DCE1E7',
+        },
       },
       fontFamily: {
         sans: [

@@ -1,0 +1,127 @@
+---
+export type CalloutVariant =
+	| "tip"
+	| "warning"
+	| "info"
+	| "example"
+	| "summary"
+	| "checklist";
+
+interface Props {
+	variant?: CalloutVariant;
+	title?: string;
+	class?: string;
+}
+
+const VARIANT_CONFIG: Record<
+	CalloutVariant,
+	{ defaultTitle: string; className: string; iconColor: string }
+> = {
+	tip: {
+		defaultTitle: "Consejo editorial",
+		className: "editorial-callout--tip",
+		iconColor: "text-emerald-700 dark:text-emerald-400",
+	},
+	warning: {
+		defaultTitle: "Advertencia",
+		className: "editorial-callout--warning",
+		iconColor: "text-amber-700 dark:text-amber-400",
+	},
+	info: {
+		defaultTitle: "Información importante",
+		className: "editorial-callout--info",
+		iconColor: "text-[#174EA6] dark:text-blue-400",
+	},
+	example: {
+		defaultTitle: "Ejemplo práctico",
+		className: "editorial-callout--example",
+		iconColor: "text-indigo-700 dark:text-indigo-400",
+	},
+	summary: {
+		defaultTitle: "Resumen clave",
+		className: "editorial-callout--summary",
+		iconColor: "text-[#174EA6] dark:text-blue-400",
+	},
+	checklist: {
+		defaultTitle: "Lista de comprobación",
+		className: "editorial-callout--checklist",
+		iconColor: "text-slate-700 dark:text-slate-300",
+	},
+};
+
+const {
+	variant = "info",
+	title,
+	class: className = "",
+} = Astro.props;
+
+const config = VARIANT_CONFIG[variant];
+const headingText = title ?? config.defaultTitle;
+---
+
+<aside
+	class={`editorial-callout ${config.className} ${className}`}
+	aria-label={headingText}
+>
+	<div class="flex items-start gap-3">
+		<span
+			class={`mt-0.5 shrink-0 ${config.iconColor}`}
+			aria-hidden="true"
+		>
+			{
+				variant === "tip" && (
+					<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.74V17h8v-2.26A7 7 0 0012 2z" />
+					</svg>
+				)
+			}
+			{
+				variant === "warning" && (
+					<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+					</svg>
+				)
+			}
+			{
+				variant === "info" && (
+					<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<circle cx="12" cy="12" r="10" />
+						<line x1="12" y1="16" x2="12" y2="12" />
+						<line x1="12" y1="8" x2="12.01" y2="8" />
+					</svg>
+				)
+			}
+			{
+				variant === "example" && (
+					<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<polyline points="16 18 22 12 16 6" />
+						<polyline points="8 6 2 12 8 18" />
+					</svg>
+				)
+			}
+			{
+				variant === "summary" && (
+					<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+					</svg>
+				)
+			}
+			{
+				variant === "checklist" && (
+					<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M9 11l3 3L22 4" />
+						<path stroke-linecap="round" stroke-linejoin="round" d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+					</svg>
+				)
+			}
+		</span>
+		<div class="min-w-0 flex-1">
+			<p class="font-bold text-sm uppercase tracking-wider text-editorial-ink dark:text-slate-100 mb-1.5">
+				{headingText}
+			</p>
+			<div class="text-sm sm:text-base text-editorial-muted dark:text-slate-300 leading-relaxed">
+				<slot />
+			</div>
+		</div>
+	</div>
+</aside>

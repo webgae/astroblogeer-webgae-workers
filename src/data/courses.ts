@@ -58,6 +58,16 @@ export const COURSES: Course[] = [
 		status: "available",
 	},
 	{
+		id: "curso-crear-la-web-de-tu-negocio",
+		title: "Crear la web de tu negocio",
+		description:
+			"Curso paso a paso para planificar, crear y lanzar la página web profesional de tu negocio desde cero.",
+		url: "https://ximosa.github.io/curso-crear-la-web-de-tu-negocio/",
+		category: "Desarrollo Web",
+		level: "Inicial",
+		status: "available",
+	},
+	{
 		id: "curso-ia",
 		title: "Curso IA",
 		description:
