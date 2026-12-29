@@ -48,6 +48,16 @@ export const COURSES: Course[] = [
 		status: "available",
 	},
 	{
+		id: "desarrollador-web-freelance",
+		title: "Desarrollador Web Freelance",
+		description:
+			"Guía práctica para trabajar como desarrollador web freelance: captación de clientes, presupuestos, flujo de trabajo y entrega de proyectos.",
+		url: "https://ximosa.github.io/desarrollador-web-freelance/",
+		category: "Desarrollo Web",
+		level: "Inicial / Intermedio",
+		status: "available",
+	},
+	{
 		id: "curso-ia",
 		title: "Curso IA",
 		description:
