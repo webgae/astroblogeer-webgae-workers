@@ -1,6 +1,139 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@plugin "@tailwindcss/typography";
+@plugin "@tailwindcss/forms";
+
+@theme {
+  /* Colores principales del proyecto */
+  --color-accent: #1a1a1a;
+  --color-accent-dark: #000000;
+  --color-accent-light: #9997b1;
+  --color-primary: #0a0a0a;
+  --color-primary-light: #2a2a2a;
+  --color-action-blue: #3b82f6;
+  --color-action-blue-dark: #2563eb;
+
+  /* Grises personalizados */
+  --color-gray-custom: rgb(96, 115, 159);
+  --color-gray-custom-light: rgb(229, 233, 240);
+  --color-gray-custom-dark: rgb(34, 41, 57);
+
+  /* Colores para componentes */
+  --color-component-bg: rgb(31, 41, 55);
+
+  /* Tokens editoriales del blog */
+  --color-editorial-bg: #F1F2F4;
+  --color-editorial-surface: #FFFFFF;
+  --color-editorial-ink: #20242B;
+  --color-editorial-muted: #475569;
+  --color-editorial-brand: #174EA6;
+  --color-editorial-brand-dark: #103A7E;
+  --color-editorial-border: #DCE1E7;
+
+  /* Tipografía */
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  --text-article-title: 1.5rem;
+  --text-article-excerpt: 1rem;
+  --text-article-meta: 0.9rem;
+
+  /* Bordes */
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-article: 16px;
+  --radius-article-sm: 12px;
+
+  /* Sombras */
+  --shadow-card: 0 2px 6px rgba(96, 115, 159, 0.25), 0 8px 24px rgba(96, 115, 159, 0.33), 0 16px 32px rgba(96, 115, 159, 0.33);
+  --shadow-card-hover: 0 10px 20px rgba(0, 0, 0, 0.1), 0 7px 7px rgba(0, 0, 0, 0.08);
+  --shadow-article: 0 2px 4px rgba(0, 0, 0, 0.05), 0 5px 15px rgba(0, 0, 0, 0.05);
+  --shadow-article-hover: 0 10px 20px rgba(0, 0, 0, 0.1), 0 7px 7px rgba(0, 0, 0, 0.08);
+  --shadow-article-dark: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-article-dark-hover: 0 14px 28px rgba(0, 0, 0, 0.6), 0 10px 10px rgba(0, 0, 0, 0.5);
+
+  /* Espaciado y dimensiones */
+  --spacing-article-padding: 2rem;
+  --spacing-article-image: 200px;
+  --container-content: 1200px;
+
+  /* Desenfoque y transiciones */
+  --blur-xs: 2px;
+  --ease-article: cubic-bezier(0.25, 0.8, 0.25, 1);
+
+  /* Animaciones */
+  --animate-fade-in-up: fadeInUp 1s ease-out;
+  --animate-slide-in-up: slideInUp 0.6s ease-out forwards;
+  --animate-slide-in-left: slideInLeft 0.8s ease-out forwards;
+  --animate-fade-in-scale: fadeInScale 0.5s ease-out forwards;
+  --animate-gradient-shift: gradientShift 3s ease infinite;
+  --animate-float-icon: floatIcon 3s ease-in-out infinite;
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideInLeft {
+    from {
+      opacity: 0;
+      transform: translateX(-30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes fadeInScale {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes gradientShift {
+    0%, 100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  @keyframes floatIcon {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+}
 
 @layer base {
   :root {
@@ -76,7 +209,7 @@
   }
 
   blockquote p {
-    @apply m-0 !important;
+    @apply m-0!;
     @apply text-gray-700 dark:text-gray-300;
   }
 
@@ -154,34 +287,34 @@
   }
 
   .prose-custom blockquote p {
-    @apply m-0 !important;
+    @apply m-0!;
     @apply text-gray-600 dark:text-gray-400 leading-relaxed;
     quotes: none;
   }
 
   .prose-custom blockquote strong,
   .prose-custom blockquote b {
-    @apply font-black text-gray-900 dark:text-white !important;
+    @apply font-black! text-gray-900! dark:text-white!;
   }
 
   .prose-custom blockquote p::before,
   .prose-custom blockquote p::after {
-    @apply hidden !important;
+    @apply hidden!;
     content: none !important;
   }
 
   /* Estilos específicos para bloques de código */
   .prose-custom pre {
-    @apply bg-[#1a1b26] text-[#a9b1d6] p-4 rounded-xl overflow-x-auto border border-gray-200 dark:border-gray-700 shadow-md my-6 !important;
+    @apply bg-[#1a1b26]! text-[#a9b1d6]! p-4! rounded-xl! overflow-x-auto! border! border-gray-200! dark:border-gray-700! shadow-md! my-6!;
   }
 
   .prose-custom pre code {
-    @apply bg-transparent p-0 border-none text-inherit font-mono text-sm leading-relaxed !important;
+    @apply bg-transparent! p-0! border-none! text-inherit! font-mono! text-sm! leading-relaxed!;
   }
 
   /* Estilos para código inline (no dentro de pre) */
   .prose-custom :not(pre)>code {
-    @apply bg-gray-100 dark:bg-gray-800 text-action-blue-dark dark:text-blue-300 px-1.5 py-0.5 rounded font-medium mx-1 border border-gray-200 dark:border-gray-700 text-[0.9em] before:content-none after:content-none !important;
+    @apply bg-gray-100! dark:bg-gray-800! text-action-blue-dark! dark:text-blue-300! px-1.5! py-0.5! rounded! font-medium! mx-1! border! border-gray-200! dark:border-gray-700! text-[0.9em]! before:content-none! after:content-none!;
   }
 
   /* Tag/Badge */

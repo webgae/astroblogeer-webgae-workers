@@ -17,8 +17,8 @@ function slugify(text) {
 }
 import cloudflare from '@astrojs/cloudflare';
 import node from '@astrojs/node';
-import pwa from '@vite-pwa/astro';
-import tailwind from '@astrojs/tailwind';
+import { AstroPWAIntegration } from '@vite-pwa/astro';
+import tailwindcss from '@tailwindcss/vite';
 import { loadEnv } from 'vite';
 
 const env = loadEnv(process.env.NODE_ENV || 'development', process.cwd(), '');
@@ -58,6 +58,11 @@ export default defineConfig({
   // En desarrollo, usará localhost. En producción, usará la URL que definas.
   site: site,
   output: 'server',
+  build: {
+    // @astrojs/cloudflare@15 escribe los assets del cliente en esta ruta;
+    // @vite-pwa/astro@2 usa build.client para localizar el directorio de salida.
+    client: '../.cloudflare/output/v1/workers/default/assets/',
+  },
   adapter: isDevCommand
     ? node({ mode: 'standalone' })
     : cloudflare({
@@ -68,16 +73,16 @@ export default defineConfig({
         // @ts-expect-error Option forwarded via ...cloudflareOptions to @cloudflare/vite-plugin
         types: { includeRuntime: false },
       }),
+  vite: {
+    plugins: [tailwindcss()],
+  },
   integrations: [
-    tailwind({
-      applyBaseStyles: false, // No aplicar estilos base de Tailwind automáticamente
-    }),
     mdx(),
     sitemap({
       customPages: bloggerUrls,
     }),
     preact(),
-    pwa({
+    AstroPWAIntegration({
       registerType: 'autoUpdate',
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
