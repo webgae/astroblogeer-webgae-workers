@@ -10,13 +10,47 @@ const navLinks = [
 ];
 
 const serviceLinks = [
-	{ href: "/servicios", text: "Servicios" },
-	{ href: "/diseno-ux-ui", text: "Diseño y Desarrollo Web" },
-	{ href: "/react-frontend", text: "Desarrollo Frontend con React" },
-	{ href: "/seo-marketing", text: "SEO y Marketing Digital" },
-	{ href: "/woocommerce", text: "Tienda Online con WooCommerce" },
-	{ href: "/wordpress", text: "Sitios Web con WordPress" },
-	{ href: "/precios", text: "Precios" },
+	{
+		href: "/servicios",
+		text: "Todos los servicios",
+		desc: "Visión general de soluciones web",
+	},
+	{
+		href: "/wordpress",
+		text: "WordPress",
+		desc: "Sitios web a medida y rendimiento",
+	},
+	{
+		href: "/woocommerce",
+		text: "WooCommerce",
+		desc: "Tiendas online optimizadas",
+	},
+	{
+		href: "/react-frontend",
+		text: "React/Frontend",
+		desc: "Interfaces modernas y rápidas",
+	},
+	{
+		href: "/diseno-ux-ui",
+		text: "Diseño UX/UI",
+		desc: "Experiencia de usuario e interfaces",
+	},
+	{
+		href: "/seo-marketing",
+		text: "SEO y Marketing Digital",
+		desc: "Posicionamiento y visibilidad",
+	},
+	{
+		href: "/agencias",
+		text: "Agencias (Marca Blanca)",
+		desc: "Colaboración técnica para agencias",
+	},
+	{
+		href: "/precios",
+		text: "Precios",
+		desc: "Planes y presupuestos orientativos",
+		dividerBefore: true,
+	},
 ];
 
 const { pathname } = Astro.url;
@@ -79,7 +113,10 @@ const isHomePage = pathname === "/";
 							<div class="relative">
 								<button
 									id={`dropdown-toggle-${link.text.toLowerCase().replace(/\s+/g, "-")}`}
-									class="font-medium transition-colors text-gray-700 dark:text-gray-300 group-data-[is-home=true]:text-gray-200 group-data-[is-home=true]:group-data-[scrolled=true]:text-gray-700 dark:group-data-[is-home=true]:group-data-[scrolled=true]:text-gray-300 hover:text-accent group-data-[is-home=true]:hover:text-white group-data-[is-home=true]:group-data-[scrolled=true]:hover:text-accent flex items-center gap-1"
+									type="button"
+									aria-haspopup="true"
+									aria-expanded="false"
+									class="font-medium transition-colors text-gray-700 dark:text-gray-300 group-data-[is-home=true]:text-gray-200 group-data-[is-home=true]:group-data-[scrolled=true]:text-gray-700 dark:group-data-[is-home=true]:group-data-[scrolled=true]:text-gray-300 hover:text-accent group-data-[is-home=true]:hover:text-white group-data-[is-home=true]:group-data-[scrolled=true]:hover:text-accent flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-md px-1.5 py-1"
 								>
 									{link.text}
 									<svg
@@ -87,6 +124,7 @@ const isHomePage = pathname === "/";
 										fill="none"
 										stroke="currentColor"
 										viewBox="0 0 24 24"
+										aria-hidden="true"
 									>
 										<path
 											stroke-linecap="round"
@@ -98,16 +136,39 @@ const isHomePage = pathname === "/";
 								</button>
 								<div
 									id={`dropdown-menu-${link.text.toLowerCase().replace(/\s+/g, "-")}`}
-									class="hidden absolute top-full left-0 bg-white dark:bg-gray-900 shadow-lg rounded-md mt-2 z-50 min-w-56 py-2"
+									role="menu"
+									class="hidden absolute top-full left-0 w-72 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-xl rounded-xl mt-3 z-50 p-2"
 								>
-									{serviceLinks.map((service) => (
-										<a
-											href={service.href}
-											class="block px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-										>
-											{service.text}
-										</a>
-									))}
+									{serviceLinks.map((service) => {
+										const isActive =
+											pathname === service.href;
+										return (
+											<div
+												class={
+													service.dividerBefore
+														? "mt-1.5 pt-1.5 border-t border-gray-100 dark:border-gray-800"
+														: ""
+												}
+											>
+												<a
+													href={service.href}
+													role="menuitem"
+													class={`block px-3.5 py-2.5 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+														isActive
+															? "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white"
+															: "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800/80"
+													}`}
+												>
+													<span class="block text-sm font-semibold leading-snug">
+														{service.text}
+													</span>
+													<span class="block text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-snug">
+														{service.desc}
+													</span>
+												</a>
+											</div>
+										);
+									})}
 								</div>
 							</div>
 						);
@@ -398,32 +459,33 @@ const isHomePage = pathname === "/";
 		const dropdownArrow = dropdownToggle?.querySelector("svg");
 
 		if (dropdownToggle && dropdownMenu) {
+			const setDropdownState = (open) => {
+				dropdownMenu.classList.toggle("hidden", !open);
+				dropdownToggle.setAttribute("aria-expanded", String(open));
+				if (dropdownArrow) {
+					dropdownArrow.classList.toggle("rotate-180", open);
+				}
+			};
+
 			dropdownToggle.onclick = (e) => {
 				e.stopPropagation();
 				const isHidden = dropdownMenu.classList.contains("hidden");
-
-				if (isHidden) {
-					dropdownMenu.classList.remove("hidden");
-					if (dropdownArrow)
-						dropdownArrow.classList.add("rotate-180");
-				} else {
-					dropdownMenu.classList.add("hidden");
-					if (dropdownArrow)
-						dropdownArrow.classList.remove("rotate-180");
-				}
-
-				// Cerrar otros dropdowns si los hay, pero por ahora solo uno
+				setDropdownState(isHidden);
 			};
 
-			// Cerrar dropdown al hacer clic fuera
+			// Cerrar dropdown al hacer clic fuera o pulsar Escape
 			document.addEventListener("click", (e) => {
 				if (
 					!dropdownToggle.contains(e.target) &&
 					!dropdownMenu.contains(e.target)
 				) {
-					dropdownMenu.classList.add("hidden");
-					if (dropdownArrow)
-						dropdownArrow.classList.remove("rotate-180");
+					setDropdownState(false);
+				}
+			});
+
+			document.addEventListener("keydown", (e) => {
+				if (e.key === "Escape") {
+					setDropdownState(false);
 				}
 			});
 		}
