@@ -1,0 +1,345 @@
+---
+import Layout from "../layouts/Layout.astro";
+import BaseHead from "../components/BaseHead.astro";
+import HeroIllustration from "../components/HeroIllustration.astro";
+import { COURSE_CATEGORIES, COURSES } from "../data/courses";
+
+const pageTitle = "Academia Webgae | Formación en Diseño, Desarrollo Web e IA";
+const description =
+	"Centraliza tu aprendizaje con los cursos gratuitos de Webgae sobre diseño UX/UI, desarrollo web, inteligencia artificial, Cloudflare, Git y tecnologías digitales.";
+
+const availableCourses = COURSES.filter((course) => course.status === "available");
+const upcomingCourses = COURSES.filter((course) => course.status === "upcoming");
+
+const categoryCounts = COURSE_CATEGORIES.map((category) => ({
+	name: category,
+	count: availableCourses.filter((course) => course.category === category).length,
+})).filter((item) => item.count > 0);
+---
+
+<Layout title={pageTitle} description={description}>
+	<BaseHead title={pageTitle} description={description} />
+
+	<!-- Hero Section -->
+	<section
+		class="hero-dots relative z-10 w-screen -ml-[calc(50vw-50%)] -mr-[calc(50vw-50%)] text-center border-b border-gray-200 dark:border-gray-800 overflow-hidden"
+	>
+		<div
+			class="relative z-10 max-w-[1200px] mx-auto py-[clamp(4rem,10vh,8rem)] px-8"
+		>
+			<p
+				class="text-sm font-semibold uppercase tracking-widest text-text-secondary mb-4"
+			>
+				Formación Digital Abierta
+			</p>
+			<h1
+				class="text-[clamp(2.5rem,5vw,4rem)] mb-6 text-text-primary font-extrabold tracking-tight leading-tight"
+			>
+				Academia Webgae
+			</h1>
+			<p
+				class="text-[clamp(1.1rem,2.5vw,1.35rem)] max-w-[760px] mx-auto mb-10 leading-relaxed text-text-secondary"
+			>
+				Un espacio centralizado de formación práctica en diseño UX/UI,
+				desarrollo web moderno, inteligencia artificial y tecnologías
+				digitales.
+			</p>
+
+			<div class="flex gap-4 justify-center flex-wrap">
+				<a
+					href="#cursos-disponibles"
+					class="inline-block px-8 py-4 rounded-xl font-bold text-lg bg-gray-900 text-white dark:bg-white dark:text-gray-900 hover:opacity-85 hover:-translate-y-0.5 transition-all duration-300"
+				>
+					Explorar cursos
+				</a>
+				<a
+					href="/servicios"
+					class="inline-block px-8 py-4 rounded-xl font-bold text-lg bg-transparent border-2 border-gray-900 text-gray-900 dark:border-white dark:text-white hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-900 hover:-translate-y-0.5 transition-all duration-300"
+				>
+					Ver servicios
+				</a>
+			</div>
+		</div>
+		<HeroIllustration />
+	</section>
+
+	<main class="max-w-[1200px] mx-auto px-6 sm:px-8 py-16 space-y-20">
+		<!-- Categorías -->
+		<section aria-labelledby="categorias-heading">
+			<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+				<div>
+					<h2
+						id="categorias-heading"
+						class="text-2xl sm:text-3xl font-bold text-text-primary"
+					>
+						Áreas de formación
+					</h2>
+					<p class="text-text-secondary mt-2">
+						Filtra los cursos por especialidad o explora el catálogo
+						completo.
+					</p>
+				</div>
+				<span class="text-sm font-medium text-text-secondary">
+					{availableCourses.length} cursos disponibles
+				</span>
+			</div>
+
+			<div
+				class="flex flex-wrap gap-2.5"
+				role="tablist"
+				aria-label="Filtrar cursos por categoría"
+			>
+				<button
+					type="button"
+					data-category-filter="all"
+					aria-pressed="true"
+					class="category-filter-btn px-4 py-2 rounded-lg text-sm font-semibold border border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900 transition-colors"
+				>
+					Todos ({availableCourses.length})
+				</button>
+				{
+					categoryCounts.map((category) => (
+						<button
+							type="button"
+							data-category-filter={category.name}
+							aria-pressed="false"
+							class="category-filter-btn px-4 py-2 rounded-lg text-sm font-medium border border-gray-200 dark:border-gray-800 text-text-secondary hover:border-gray-400 dark:hover:border-gray-600 hover:text-text-primary transition-colors"
+						>
+							{category.name} ({category.count})
+						</button>
+					))
+				}
+			</div>
+		</section>
+
+		<!-- Cursos Disponibles -->
+		<section id="cursos-disponibles" aria-labelledby="disponibles-heading">
+			<div class="mb-10 border-b border-gray-200 dark:border-gray-800 pb-4">
+				<h2
+					id="disponibles-heading"
+					class="text-3xl font-bold text-text-primary"
+				>
+					Cursos disponibles
+				</h2>
+				<p class="text-text-secondary mt-2">
+					Acceso directo y gratuito a todas las formaciones publicadas.
+				</p>
+			</div>
+
+			<div
+				id="courses-grid"
+				class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+			>
+				{
+					availableCourses.map((course) => (
+						<article
+							data-course-category={course.category}
+							class="course-card flex flex-col justify-between rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900/50 overflow-hidden hover:-translate-y-1 hover:shadow-lg transition-all duration-300"
+						>
+							<div>
+								{course.image ? (
+									<div class="aspect-[16/9] w-full overflow-hidden border-b border-gray-100 dark:border-gray-800">
+										<img
+											src={course.image}
+											alt={course.title}
+											class="w-full h-full object-cover"
+											loading="lazy"
+										/>
+									</div>
+								) : (
+									<div class="px-6 pt-6 pb-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-900/80 flex items-center justify-between gap-2">
+										<span class="text-xs font-semibold uppercase tracking-wider text-text-secondary">
+											{course.category}
+										</span>
+										<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">
+											Disponible
+										</span>
+									</div>
+								)}
+
+								<div class="p-6">
+									{course.image && (
+										<div class="flex items-center justify-between gap-2 mb-3">
+											<span class="text-xs font-semibold uppercase tracking-wider text-text-secondary">
+												{course.category}
+											</span>
+											<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900">
+												Disponible
+											</span>
+										</div>
+									)}
+
+									<h3 class="text-xl font-bold text-text-primary mb-3">
+										{course.title}
+									</h3>
+									<p class="text-text-secondary text-sm leading-relaxed mb-5">
+										{course.description}
+									</p>
+								</div>
+							</div>
+
+							<div class="px-6 pb-6 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-4">
+								<span class="text-xs font-medium text-text-secondary">
+									Nivel: <strong class="text-text-primary">{course.level}</strong>
+								</span>
+								<a
+									href={course.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label={`Acceder al curso ${course.title} (se abre en una nueva pestaña)`}
+									class="inline-flex items-center gap-1.5 text-sm font-bold text-gray-900 dark:text-white hover:underline underline-offset-4"
+								>
+									<span>Acceder al curso</span>
+									<svg
+										class="w-4 h-4"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"
+									>
+										<path d="M7 17L17 7" />
+										<path d="M7 7h10v10" />
+									</svg>
+								</a>
+							</div>
+						</article>
+					))
+				}
+			</div>
+		</section>
+
+		<!-- Próximos Cursos (solo si existen cursos confirmados en desarrollo) -->
+		{
+			upcomingCourses.length > 0 && (
+				<section aria-labelledby="proximos-heading">
+					<div class="mb-10 border-b border-gray-200 dark:border-gray-800 pb-4">
+						<h2
+							id="proximos-heading"
+							class="text-3xl font-bold text-text-primary"
+						>
+							Próximos cursos
+						</h2>
+						<p class="text-text-secondary mt-2">
+							Formaciones actualmente en preparación.
+						</p>
+					</div>
+
+					<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+						{upcomingCourses.map((course) => (
+							<article class="flex flex-col justify-between rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/30 p-6">
+								<div>
+									<div class="flex items-center justify-between gap-2 mb-3">
+										<span class="text-xs font-semibold uppercase tracking-wider text-text-secondary">
+											{course.category}
+										</span>
+										<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border border-gray-300 dark:border-gray-700 text-text-secondary">
+											Próximamente
+										</span>
+									</div>
+									<h3 class="text-xl font-bold text-text-primary mb-3">
+										{course.title}
+									</h3>
+									<p class="text-text-secondary text-sm leading-relaxed mb-4">
+										{course.description}
+									</p>
+								</div>
+								<span class="text-xs font-medium text-text-secondary">
+									Nivel: <strong class="text-text-primary">{course.level}</strong>
+								</span>
+							</article>
+						))}
+					</div>
+				</section>
+			)
+		}
+
+		<!-- CTA y enlaces internos -->
+		<section
+			class="text-center p-10 sm:p-12 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50"
+		>
+			<h2 class="text-2xl sm:text-3xl font-bold text-text-primary mb-4">
+				¿Buscas formación a medida o desarrollo profesional?
+			</h2>
+			<p class="text-text-secondary max-w-[650px] mx-auto mb-8 leading-relaxed">
+				Además de los cursos abiertos de la Academia Webgae, puedes
+				explorar mis{" "}
+				<a
+					href="/servicios"
+					class="underline underline-offset-4 text-text-primary font-medium"
+					>servicios de desarrollo web</a
+				>, leer artículos técnicos en el{" "}
+				<a
+					href="/blog"
+					class="underline underline-offset-4 text-text-primary font-medium"
+					>blog</a
+				>{" "}
+				o conocer más{" "}
+				<a
+					href="/about"
+					class="underline underline-offset-4 text-text-primary font-medium"
+					>sobre mí</a
+				>.
+			</p>
+			<a
+				href="/contact"
+				class="inline-block px-8 py-4 rounded-xl font-bold text-lg bg-gray-900 text-white dark:bg-white dark:text-gray-900 hover:opacity-85 hover:-translate-y-0.5 transition-all duration-300"
+			>
+				Contactar ahora
+			</a>
+		</section>
+	</main>
+</Layout>
+
+<script is:inline>
+	function initAcademiaFilters() {
+		const buttons = document.querySelectorAll(".category-filter-btn");
+		const cards = document.querySelectorAll(".course-card");
+		if (!buttons.length || !cards.length) return;
+
+		const activeClasses = [
+			"border-gray-900",
+			"bg-gray-900",
+			"text-white",
+			"dark:border-white",
+			"dark:bg-white",
+			"dark:text-gray-900",
+			"font-semibold",
+		];
+		const inactiveClasses = [
+			"border-gray-200",
+			"dark:border-gray-800",
+			"text-text-secondary",
+			"font-medium",
+		];
+
+		buttons.forEach((button) => {
+			button.addEventListener("click", () => {
+				const selected = button.getAttribute("data-category-filter");
+
+				buttons.forEach((btn) => {
+					const isCurrent = btn === button;
+					btn.setAttribute("aria-pressed", String(isCurrent));
+					activeClasses.forEach((cls) =>
+						btn.classList.toggle(cls, isCurrent),
+					);
+					inactiveClasses.forEach((cls) =>
+						btn.classList.toggle(cls, !isCurrent),
+					);
+				});
+
+				cards.forEach((card) => {
+					const category = card.getAttribute("data-course-category");
+					const shouldShow =
+						selected === "all" || category === selected;
+					card.classList.toggle("hidden", !shouldShow);
+				});
+			});
+		});
+	}
+
+	initAcademiaFilters();
+	document.addEventListener("astro:after-swap", initAcademiaFilters);
+</script>
