@@ -68,6 +68,16 @@ export const COURSES: Course[] = [
 		status: "available",
 	},
 	{
+		id: "curso-elegir-la-tecnologia-web",
+		title: "Cómo elegir la tecnología correcta para tu negocio",
+		description:
+			"Compara WordPress, desarrollo a medida, Astro, Next.js, Headless CMS, Shopify y Webflow con criterio empresarial: coste real a tres años, mantenimiento y cómo contratar sin errores.",
+		url: "https://ximosa.github.io/curso-elegir-la-tecnolog-a-web/",
+		category: "Desarrollo Web",
+		level: "Inicial / Intermedio",
+		status: "available",
+	},
+	{
 		id: "curso-ia",
 		title: "Curso IA",
 		description:
