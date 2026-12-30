@@ -29,7 +29,7 @@ export function getFirstImage(htmlContent: string) {
 }
 
 // Función para limpiar el contenido HTML de Blogger
-export function cleanBlogContent(content: string) {
+export function cleanBlogContent(content: string): string {
   if (!content) return "";
 
   let cleanedContent = content;
@@ -65,6 +65,20 @@ export function cleanBlogContent(content: string) {
     /(<img[^>]*?)\s+style="[^"]*"([^>]*?>)/gi,
     '$1$2'
   );
+
+  // 3. Eliminar espaciadores vacíos generados por el editor de Blogger
+  // (párrafos/div con solo &nbsp; o <br>, rachas de <br> y <hr> duplicados
+  // justo antes de un encabezado, que ya lleva su propio borde superior).
+  for (let pass = 0; pass < 3; pass++) {
+    cleanedContent = cleanedContent
+      .replace(/<p(?:\s[^>]*)?>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/gi, "")
+      .replace(/<div(?:\s[^>]*)?>(?:\s|&nbsp;|<br\s*\/?>)*<\/div>/gi, "")
+      .replace(/(?:<br\s*\/?>\s*){2,}/gi, "<br />");
+  }
+  cleanedContent = cleanedContent
+    .replace(/(?:<br\s*\/?>\s*)+(?=<(?:p|div|h[1-6]|hr|ul|ol|table|blockquote|figure|pre)\b)/gi, "")
+    .replace(/<\/p>\s*(?:<br\s*\/?>\s*)+/gi, "</p>")
+    .replace(/<hr\s*\/?>\s*(?=<h[1-6]\b)/gi, "");
 
   // Limpiamos residuos de espacios dobles que puedan haber quedado
   cleanedContent = cleanedContent.replace(/\s{2,}/g, ' ');
